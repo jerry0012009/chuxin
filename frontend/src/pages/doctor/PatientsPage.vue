@@ -20,7 +20,6 @@ import {
 } from 'lucide-vue-next'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
-import SectionTitle from '@/components/ui/SectionTitle.vue'
 import {
   createVerificationCode,
   deleteVerificationCode,
@@ -400,7 +399,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <Transition name="toast-slide">
       <div
         v-if="toastMessage"
@@ -412,7 +411,6 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <SectionTitle title="参与者管理" />
 
     <div class="flex gap-2">
       <div class="group relative flex-1">

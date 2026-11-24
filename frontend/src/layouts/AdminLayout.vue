@@ -12,7 +12,7 @@ import {
   Users,
 } from 'lucide-vue-next'
 import { computed } from 'vue'
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import { useAuthSession } from '@/composables/useAuthSession'
 import ServiceShell from '@/components/ui/ServiceShell.vue'
 import type { Component } from 'vue'
@@ -28,6 +28,7 @@ type AdminNavItem = {
 const staffRoles: UserRole[] = ['doctor', 'admin', 'super_admin']
 
 const { state: authState } = useAuthSession()
+const route = useRoute()
 
 const navItems: AdminNavItem[] = [
   { path: '/admin/dashboard', label: '数据看板', icon: LayoutDashboard, roles: staffRoles },
@@ -46,13 +47,12 @@ const visibleNavItems = computed(() => {
   const role = authState.profile?.role
   return navItems.filter((item) => role && item.roles.includes(role))
 })
+const pageTitle = computed(() => navItems.find(({ path }) => path === route.path)?.label || '管理员后台')
 
 </script>
 
 <template>
-  <ServiceShell :navigation="visibleNavItems" area="管理员后台" home="/admin/dashboard">
-    <div class="service-width plateau-admin min-w-0">
-      <RouterView />
-    </div>
+  <ServiceShell :navigation="visibleNavItems" area="管理员后台" :title="pageTitle" home="/admin/dashboard">
+    <RouterView />
   </ServiceShell>
 </template>

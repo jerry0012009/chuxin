@@ -423,7 +423,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <Transition name="toast-slide">
       <div
         v-if="toastMessage"
@@ -434,7 +434,7 @@ onMounted(async () => {
       </div>
     </Transition>
 
-    <SectionTitle title="量表测评" description="独立管理结构化量表、分发任务、参与者答题结果与预警。" />
+    <p class="service-muted text-sm">独立管理结构化量表、分发任务、参与者答题结果与预警。</p>
 
     <div class="grid gap-4 md:grid-cols-3">
       <BaseCard class="glass border-white/60">

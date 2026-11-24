@@ -99,7 +99,6 @@ onBeforeUnmount(() => {
         <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/20" @click="router.back()">
           <ChevronLeft class="h-6 w-6" />
         </button>
-        <h1 class="text-xl font-bold">会员中心</h1>
       </div>
 
       <div class="relative z-10 mt-6 px-2">

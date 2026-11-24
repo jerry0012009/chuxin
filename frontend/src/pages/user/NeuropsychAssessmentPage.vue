@@ -157,17 +157,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="page-grid py-6 md:py-8">
-    <div class="space-y-6">
+  <div>
+    <div class="workspace-stack">
       <div class="service-card service-band p-4 sm:p-5">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
-              <Brain class="h-4 w-4" />
-              神经心理测评
-            </div>
-            <h1 class="mt-4 text-3xl font-black md:text-4xl">认知任务与行为测评</h1>
-            <p class="mt-3 max-w-2xl text-sm leading-7 text-white/70">
+            <p class="max-w-2xl text-sm leading-7 text-white/85">
               完成管理员分发的认知实验，或选择已开放的自由测评。结果会生成反馈卡片，帮助你了解当前注意、抑制、风险决策和自我控制表现。
             </p>
           </div>

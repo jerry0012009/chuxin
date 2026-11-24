@@ -167,7 +167,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <Transition name="toast-slide">
       <div
         v-if="errorMessage"
@@ -178,7 +178,6 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <header class="admin-overview-title"><h1>数据看板</h1><p>参与者评估与预警概况</p></header>
     <p v-if="loadFailed" class="service-card p-4 text-sm" role="alert">看板数据暂时无法加载。 <button class="service-link" type="button" @click="loadDashboard">重试</button></p>
     <template v-else>
 

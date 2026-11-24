@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Activity, ArrowRight, Brain, BrainCircuit, CalendarDays, ClipboardList, FileClock, Gamepad2, Heart, ListChecks, NotebookPen } from 'lucide-vue-next'
+import { Activity, ArrowRight, Brain, BrainCircuit, ClipboardList, FileClock, Gamepad2, Heart, ListChecks, NotebookPen } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import ServiceHero from '@/components/ui/ServiceHero.vue'
 import ServiceStatus from '@/components/ui/ServiceStatus.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { useAuthSession } from '@/composables/useAuthSession'
 import { assessmentItemName, nextAssessmentItem } from '@/lib/assessment-display'
+import { latestScaleReports } from '@/lib/scale-record-summary'
 import { getMyAssessmentPublishTasks, getMyInterventionTodayTasks, getMyScaleRecords } from '@/db/api'
 import type { AssessmentPublishAssignee, InterventionTodayResponse, ScaleDistributionRecord } from '@/types'
 
@@ -21,8 +21,6 @@ const required = computed(() => (current.value?.items || []).filter((item) => it
 const done = computed(() => required.value.filter((item) => ['completed', 'unsupported'].includes(item.status)).length)
 const nextItem = computed(() => nextAssessmentItem(current.value?.items || []))
 const continuing = computed(() => current.value?.status === 'in_progress' || current.value?.items?.some((item) => item.status === 'in_progress' || item.status === 'completed'))
-const displayName = computed(() => auth.profile?.full_name || auth.profile?.username || '用户')
-const todayLabel = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'full' }).format(new Date())
 const dateLabel = (date?: string | null) => date ? new Date(date).toLocaleDateString('zh-CN') : ''
 const links = [
   { title: '量表测评', to: '/scale-assessment', icon: ClipboardList },
@@ -41,10 +39,7 @@ async function load() {
   await Promise.all([
     getMyAssessmentPublishTasks().then((result) => { tasks.value = result }).catch(() => { failed.value.push('测评任务') }),
     getMyInterventionTodayTasks().then((result) => { today.value = result }).catch(() => { failed.value.push('今日干预') }),
-    getMyScaleRecords().then((result) => {
-      records.value = result.filter((record) => record.status === 'completed' && record.calc_status === 'done')
-        .sort((a, b) => (b.completed_at || b.sent_at).localeCompare(a.completed_at || a.sent_at)).slice(0, 3)
-    }).catch(() => { failed.value.push('测评记录') }),
+    getMyScaleRecords().then((result) => { records.value = latestScaleReports(result) }).catch(() => { failed.value.push('测评记录') }),
   ])
   loading.value = false
 }
@@ -53,13 +48,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="workbench">
-    <ServiceHero variant="full" title="我的工作台" eyebrow="高原身心健康研究">
-      <p v-if="auth.user" class="workbench-greeting">您好，{{ displayName }}</p>
-      <p class="workbench-date"><CalendarDays aria-hidden="true" />{{ todayLabel }}</p>
-    </ServiceHero>
-
-    <div class="service-width workbench-body">
+  <div class="workspace-stack">
     <div v-if="!auth.user" class="service-card work-card flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm">请登录后查看个人事项。</p>
       <RouterLink to="/login" class="service-button">账号登录 <ArrowRight aria-hidden="true" /></RouterLink>
@@ -82,7 +71,7 @@ onMounted(load)
             </div>
             <p class="work-next break-words" v-if="nextItem">下一步 <strong>{{ assessmentItemName(nextItem) }}</strong></p>
           </template>
-          <p v-else-if="!loading && !failed.includes('测评任务')" class="service-muted mt-auto text-sm">暂无待办测评。</p>
+          <p v-else-if="!loading && !failed.includes('测评任务')" class="service-muted text-sm">暂无待办测评。</p>
           <RouterLink :to="current ? `/assessment-tasks/${current.id}` : '/assessment-tasks'" class="service-button work-continue" data-testid="work-current-link">{{ nextItem ? (continuing ? '继续测评' : '开始测评') : '查看测评任务' }} <ArrowRight aria-hidden="true" /></RouterLink>
         </article>
 
@@ -110,7 +99,7 @@ onMounted(load)
             </li>
           </ul>
           <p v-else-if="!loading && !failed.includes('测评记录')" class="service-muted text-sm">暂无已完成的量表测评。</p>
-          <RouterLink :to="{ path: '/scale-assessment', query: { tab: 'completed' } }" class="work-action service-link">查看量表记录 <ArrowRight aria-hidden="true" /></RouterLink>
+          <RouterLink :to="{ path: '/scale-assessment', query: { tab: 'completed' } }" class="work-action service-link">查看全部记录 <ArrowRight aria-hidden="true" /></RouterLink>
         </article>
     </section>
 
@@ -122,16 +111,12 @@ onMounted(load)
         </RouterLink>
       </div>
     </section>
-    </div>
   </div>
 </template>
 
 <style scoped>
-.workbench-greeting { margin-top: 7px; color: #514345; font-size: 15px; overflow-wrap: anywhere; }
-.workbench-date { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: var(--service-muted); font-size: 13px; }
-.workbench-date svg, .work-action svg { width: 16px; height: 16px; flex-shrink: 0; }
-.workbench-body { display: grid; gap: 28px; padding-block: 24px 40px; }
-.work-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; }
+.work-action svg { width: 16px; height: 16px; flex-shrink: 0; }
+.work-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--workspace-gap); }
 .work-card { min-width: 0; padding: 20px 24px; }
 .work-primary, .work-secondary { display: flex; flex-direction: column; gap: 12px; }
 .work-primary { border-top-color: var(--service-gold); }
@@ -145,7 +130,7 @@ onMounted(load)
 .work-progress { display: grid; gap: 7px; color: var(--service-muted); font-size: 13px; max-width: 360px; font-variant-numeric: tabular-nums; }
 .work-next { color: var(--service-muted); font-size: 14px; }
 .work-next strong { margin-left: 6px; color: var(--service-deep); }
-.work-continue { margin-top: auto; align-self: flex-start; min-height: 44px; padding-inline: 16px; }
+.work-continue { align-self: flex-start; min-height: 44px; padding-inline: 16px; }
 .work-records { grid-column: 1 / -1; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--workspace-line); }
 .work-records .work-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 12px; }
 .work-records .work-list li { border: 0; }
@@ -163,9 +148,8 @@ onMounted(load)
 .work-service:hover { color: var(--service-red); border-color: #bf8b8e; }
 .work-service-icon { width: 19px; height: 19px; flex-shrink: 0; color: var(--service-red); stroke-width: 1.7; }
 .work-service-arrow { width: 14px; height: 14px; flex-shrink: 0; margin-left: auto; color: var(--service-muted); }
-@media (max-width: 640px) {
-  .workbench-body { padding-block: 16px 28px; gap: 22px; }
-  .work-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (max-width: 700px) {
+  .work-grid { grid-template-columns: minmax(0, 1fr); }
   .work-card { padding: 16px; }
   .work-task-name { font-size: 20px; }
   .work-continue { align-self: stretch; }

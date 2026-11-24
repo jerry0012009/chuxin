@@ -420,7 +420,6 @@ onBeforeUnmount(() => {
           <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
             <Brain class="h-5 w-5" />
           </div>
-          <h1 class="text-lg font-black text-slate-900 dark:text-white">房树人心理测评</h1>
         </div>
         <div class="h-10 w-10" />
       </div>

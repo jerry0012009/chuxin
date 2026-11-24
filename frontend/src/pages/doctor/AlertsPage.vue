@@ -2,7 +2,6 @@
 import { AlertTriangle, CheckCircle, Clock3, MessageSquareText } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
-import SectionTitle from '@/components/ui/SectionTitle.vue'
 import { useAuthSession } from '@/composables/useAuthSession'
 import { getAllProfiles, getRiskAlerts, handleRiskAlert } from '@/db/api'
 import type { Profile, RiskAlert } from '@/types'
@@ -135,7 +134,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <Transition name="toast-slide">
       <div
         v-if="toastMessage"
@@ -147,7 +146,7 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <SectionTitle title="风险预警" description="查看待处理与已处理预警，及时记录干预备注。" />
+    <p class="service-muted text-sm">查看待处理与已处理预警，及时记录干预备注。</p>
 
     <div class="grid gap-4 md:grid-cols-3">
       <BaseCard v-for="item in summaryCards" :key="item.label">

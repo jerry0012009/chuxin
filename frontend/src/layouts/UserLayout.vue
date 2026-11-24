@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Activity, Brain, BrainCircuit, ClipboardList, Heart, HeartPulse, Home, ListChecks, User } from 'lucide-vue-next'
+import { Activity, ArrowLeft, Brain, BrainCircuit, ClipboardList, Heart, HeartPulse, Home, ListChecks, User } from 'lucide-vue-next'
 import { computed, onMounted } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useAppState } from '@/composables/useAppState'
 import ServiceShell from '@/components/ui/ServiceShell.vue'
 
@@ -20,16 +20,24 @@ const navigation = [
   { path: '/profile', label: '个人中心', icon: User },
 ]
 
+const detailTitles: Record<string, string> = {
+  '/assessment/htp': '房树人心理测评',
+  '/test/voice': '语音识别测试',
+  '/profile/personal': '基本信息管理',
+  '/profile/smart-band': '手环数据',
+  '/profile/privacy': '隐私与安全',
+  '/profile/subscription': '会员中心',
+  '/profile/connect-doctor': '对接管理员',
+  '/profile/about': '关于我们',
+}
+
 const pageTitle = computed(() => {
+  if (route.params.assigneeId && route.path.startsWith('/assessment-tasks/')) return '测评任务详情'
   if (route.path.startsWith('/record')) return '情绪记录'
   if (route.path.startsWith('/brain-intervention/reports')) return '脑机训练报告'
   if (route.path.startsWith('/neuropsych-assessment/report')) return '神经心理报告'
-  return navigation.filter(({ path }) => route.path === path || route.path.startsWith(`${path}/`)).sort((a, b) => b.path.length - a.path.length)[0]?.label
-})
-const hero = computed(() => {
-  if (['/', '/assessment', '/assessment-tasks', '/record'].includes(route.path) || route.path.startsWith('/assessment-tasks/') || (route.path === '/scale-assessment' && !route.query.returnTo)) return undefined
-  if (route.path.startsWith('/assessment/') || route.path.startsWith('/test/') || route.path.startsWith('/neuropsych-assessment/records/') || route.path.startsWith('/neuropsych-assessment/free/') || (route.path === '/scale-assessment' && route.query.returnTo)) return 'quiet'
-  return 'compact'
+  if (detailTitles[route.path]) return detailTitles[route.path]!
+  return navigation.filter(({ path }) => route.path === path || route.path.startsWith(`${path}/`)).sort((a, b) => b.path.length - a.path.length)[0]?.label || '用户服务'
 })
 
 onMounted(() => {
@@ -40,7 +48,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <ServiceShell :navigation="navigation" area="用户服务" :title="pageTitle" :hero="hero" home="/">
+  <ServiceShell :navigation="navigation" area="用户服务" :title="pageTitle" home="/">
+    <template #header-action>
+      <RouterLink v-if="route.path === '/assessment-tasks' || route.path.startsWith('/assessment-tasks/')" to="/" class="service-link service-header-back">
+        <ArrowLeft aria-hidden="true" />返回工作台
+      </RouterLink>
+    </template>
     <RouterView />
   </ServiceShell>
 </template>

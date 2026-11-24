@@ -2571,7 +2571,7 @@ onBeforeUnmount(() => {
             >
               <X class="h-6 w-6" />
             </button>
-            <h1 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">AI多模态报告</h1>
+            <h2 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">AI多模态报告</h2>
           </div>
           <div class="flex items-center gap-2">
             <button class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-testid="fusion-history-trigger" @click="openFusionHistory">
@@ -2844,9 +2844,9 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else class="service-width py-5 sm:py-7 assessment-workspace">
+    <div v-else class="workspace-stack assessment-workspace">
       <header class="assessment-heading">
-        <div><h1>AI 多模态评估</h1><p class="service-muted text-sm">{{ multimodalTaskMode ? activeMultimodalTaskTitle : '自由测评' }}</p></div>
+        <p class="service-muted text-sm">{{ multimodalTaskMode ? activeMultimodalTaskTitle : '自由测评' }}</p>
         <div class="assessment-report-actions">
           <span class="service-muted text-sm" role="status">已完成 {{ completedCount }} / 3 项</span>
           <button class="service-button" :disabled="!allCompleted || taskSyncing" data-testid="generate-fusion-report" @click="buildReport">{{ taskSyncing ? '同步任务中' : '生成综合报告' }}</button>

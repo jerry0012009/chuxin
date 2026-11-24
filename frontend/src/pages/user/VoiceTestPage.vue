@@ -208,7 +208,6 @@ onBeforeUnmount(() => {
   <div class="service-response mx-auto max-w-2xl space-y-6 p-4 pb-12 sm:p-6">
     <section class="rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900">
       <header class="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-        <h1 class="text-xl font-bold text-slate-900 dark:text-white">语音识别测试</h1>
       </header>
       <div class="space-y-4 p-4">
         <textarea

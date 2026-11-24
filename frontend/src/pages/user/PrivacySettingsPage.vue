@@ -68,7 +68,6 @@ const permissionItems: Array<{
       <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-700" @click="router.back()">
         <ChevronLeft class="h-6 w-6" />
       </button>
-      <h1 class="text-xl font-bold text-slate-900 dark:text-white">隐私与安全</h1>
     </div>
 
     <main class="mx-auto max-w-2xl space-y-4 p-4">

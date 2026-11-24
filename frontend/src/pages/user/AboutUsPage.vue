@@ -61,7 +61,6 @@ const highlights = [
       <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800" @click="router.back()">
         <ChevronLeft class="h-6 w-6 text-slate-700 dark:text-slate-200" />
       </button>
-      <h1 class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-lg font-bold text-transparent">关于我们</h1>
     </div>
 
     <main class="mx-auto max-w-md space-y-10 px-6 pt-6">

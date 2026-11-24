@@ -235,9 +235,9 @@ onMounted(loadAll)
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <SectionTitle title="发布干预任务" description="跨菜单安排冥想、心情、游戏、知识和脑机干预；参与者需要回到真实功能入口完成。" />
+      <p class="service-muted text-sm">跨菜单安排冥想、心情、游戏、知识和脑机干预；参与者需要回到真实功能入口完成。</p>
       <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-900" type="button" @click="loadAll">
         <RefreshCw class="h-4 w-4" />
         刷新

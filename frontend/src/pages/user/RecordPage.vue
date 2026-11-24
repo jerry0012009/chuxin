@@ -629,10 +629,8 @@ onBeforeUnmount(() => {
     >
       {{ toastMessage }}
     </div>
-    <div class="service-width py-5 sm:py-7">
-      <header class="admin-overview-title"><h1>情绪记录</h1></header>
-
-      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <div>
+      <div class="grid gap-[var(--workspace-gap)] lg:grid-cols-3">
       <div class="space-y-6 lg:col-span-2">
         <BaseCard>
           <div class="mb-4 flex items-center justify-between">

@@ -380,7 +380,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <Transition name="toast-slide">
       <div
         v-if="toastMessage"
@@ -392,7 +392,7 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <SectionTitle title="知识库管理" description="维护评估量表、治疗资料和研究文档。" />
+    <p class="service-muted text-sm">维护评估量表、治疗资料和研究文档。</p>
 
     <div class="grid gap-4 md:grid-cols-3">
       <BaseCard v-for="item in summaryCards" :key="item.label">

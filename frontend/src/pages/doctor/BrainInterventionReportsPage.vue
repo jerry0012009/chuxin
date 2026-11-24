@@ -120,10 +120,9 @@ function polylinePoints(values: number[]) {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="text-2xl font-black text-slate-900 dark:text-white">用户训练报告</h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">查看不同脑机调控任务的训练记录。报告仅用于训练过程回顾，不作为疾病诊断或疗效判断。</p>
       </div>
       <div class="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-cyan-700 shadow-sm dark:bg-slate-900 dark:text-cyan-200">
