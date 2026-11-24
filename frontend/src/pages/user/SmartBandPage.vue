@@ -512,7 +512,6 @@ onBeforeUnmount(() => {
           <button class="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/20" @click="router.push('/profile')">
             <ArrowLeft class="h-5 w-5" />
           </button>
-          <h1 class="text-lg font-bold">手环数据</h1>
           <button class="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/20 disabled:opacity-60" :disabled="loading" @click="loadWearableData">
             <RefreshCw class="h-5 w-5" :class="loading ? 'animate-spin' : ''" />
           </button>

@@ -1164,7 +1164,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bg-background py-4 md:py-6">
+  <div>
     <div
       v-if="toastMessage"
       class="fixed left-1/2 top-[72px] z-[70] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl"
@@ -1173,7 +1173,7 @@ onBeforeUnmount(() => {
     >
       {{ toastMessage }}
     </div>
-    <div class="mx-auto w-full max-w-6xl px-4 md:px-6">
+    <div class="workspace-stack">
     <audio ref="audioRef" class="hidden" preload="auto" />
 
     <div class="service-tabs practice-tabs" role="group" aria-label="疗愈方式">
@@ -1193,7 +1193,7 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <div v-if="isInterventionMode" class="mt-4 rounded-[24px] border border-emerald-100 bg-emerald-50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+    <div v-if="isInterventionMode" class="rounded-[24px] border border-emerald-100 bg-emerald-50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p class="text-sm font-black text-emerald-800 dark:text-emerald-100">当前干预任务中</p>
@@ -1207,7 +1207,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="activeTab === 'meditation'" class="mt-6 grid gap-6 md:grid-cols-2 md:items-start">
+    <div v-if="activeTab === 'meditation'" class="grid gap-[var(--workspace-gap)] md:grid-cols-2 md:items-start">
       <BaseCard class="order-2 overflow-hidden">
         <div class="flex items-center gap-3">
           <div class="service-icon">
@@ -1439,7 +1439,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else-if="activeTab === 'diary'" class="mt-6 grid gap-6 lg:grid-cols-2" data-testid="healing-diary-panel">
+    <div v-else-if="activeTab === 'diary'" class="grid gap-[var(--workspace-gap)] lg:grid-cols-2" data-testid="healing-diary-panel">
       <div class="space-y-4 lg:sticky lg:top-6 lg:self-start">
         <BaseCard class="overflow-hidden border-0 shadow-xl">
           <div class="flex items-center justify-between gap-3">
@@ -1714,7 +1714,7 @@ onBeforeUnmount(() => {
       </BaseCard>
     </div>
 
-    <div v-else-if="activeTab === 'knowledge'" class="mt-6 space-y-6">
+    <div v-else-if="activeTab === 'knowledge'" class="workspace-stack">
       <BaseCard class="overflow-hidden border-0 shadow-xl">
         <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-green-500/15" />
         <div class="relative space-y-4">
@@ -1843,7 +1843,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else class="service-card relative mt-1 flex h-[calc(100vh-160px)] flex-col overflow-hidden">
+    <div v-else class="service-card relative flex h-[calc(100vh-160px)] flex-col overflow-hidden">
       <div class="pointer-events-none absolute inset-x-0 top-0 h-[300px] bg-gradient-to-b from-indigo-100/40 via-transparent to-transparent" />
       <div
         class="pointer-events-none absolute inset-0 opacity-[0.4]"
@@ -1863,7 +1863,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="space-y-1.5 text-center">
-          <h1 class="text-3xl font-black tracking-normal text-slate-900">神庙逃亡 2</h1>
+          <h2 class="text-xl font-bold text-slate-900">神庙逃亡 2</h2>
           <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Holi Festival · 跑酷闯关</p>
           <div class="flex items-center justify-center gap-2 pt-1">
             <div class="flex items-center gap-1 rounded-full border border-indigo-50 bg-white px-3 py-1 text-[10px] font-black text-indigo-600 shadow-sm">

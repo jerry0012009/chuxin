@@ -113,15 +113,14 @@ function polylinePoints(values: number[]) {
 </script>
 
 <template>
-  <main class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-cyan-50/40 px-4 py-6 dark:from-slate-950 dark:via-slate-900 dark:to-cyan-950/20">
-    <div class="mx-auto max-w-6xl space-y-5">
+  <div>
+    <div class="workspace-stack">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <button class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" type="button" @click="router.push('/brain-intervention')">
             <ChevronLeft class="h-4 w-4" />
             返回脑机调控
           </button>
-          <h1 class="mt-3 text-2xl font-black text-slate-900 dark:text-white">我的训练报告</h1>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">神经反馈训练记录用于回顾训练过程，不作为疾病诊断或疗效承诺。</p>
         </div>
         <div class="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-cyan-700 shadow-sm dark:bg-slate-900 dark:text-cyan-200">
@@ -254,5 +253,5 @@ function polylinePoints(values: number[]) {
         </section>
       </div>
     </div>
-  </main>
+  </div>
 </template>

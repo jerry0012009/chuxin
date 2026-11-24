@@ -49,7 +49,7 @@ beforeEach(() => {
 })
 
 describe('editorial workspace', () => {
-  it('binds the main scene to required progress and keeps the real task and report routes', async () => {
+  it('binds the current assessment card to required progress and keeps task and report routes', async () => {
     const title = '高原身心状态综合测评'.repeat(8)
     api.getMyAssessmentPublishTasks.mockResolvedValue([{
       id: 'current', status: 'in_progress', batch_title: title, items: [
@@ -64,10 +64,11 @@ describe('editorial workspace', () => {
     ])
     const wrapper = mount(HomePage, { global })
     await flushPromises()
-    const scene = wrapper.get('[data-testid="work-current"]')
-    expect(scene.get('h2').text()).toBe(title)
-    expect(scene.get('progress').attributes('value')).toBe('50')
-    expect(scene.text()).toContain('神经心理测验')
+    const card = wrapper.get('[data-testid="work-current"]')
+    expect(card.get('h2').text()).toBe('当前测评')
+    expect(card.get('.work-task-name').text()).toBe(title)
+    expect(card.get('progress').attributes('value')).toBe('50')
+    expect(card.text()).toContain('神经心理测验')
     expect(wrapper.findAllComponents(RouterLinkStub).find((link) => link.attributes('data-testid') === 'work-current-link')?.props('to')).toBe('/assessment-tasks/current')
     expect(wrapper.get('[data-testid="work-records"] ul').text()).toContain('验收量表')
     expect(wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))).toContainEqual({ path: '/scale-assessment', query: { recordId: 'report' } })
@@ -83,7 +84,7 @@ describe('editorial workspace', () => {
     expect(wrapper.text()).not.toContain('暂无待办测评')
     await wrapper.get('[role="alert"] button').trigger('click')
     await flushPromises()
-    expect(wrapper.get('#work-current-heading').text()).toBe('暂无待办测评')
+    expect(wrapper.get('[data-testid="work-current-state"]').text()).toBe('暂无待办测评')
     expect(wrapper.text()).toContain('今日暂无干预任务')
     wrapper.unmount()
   })

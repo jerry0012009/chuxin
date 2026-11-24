@@ -144,9 +144,9 @@ onMounted(loadAll)
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <SectionTitle title="发布测评任务" description="一次发布可组合量表、神经心理、对话、语音和表情测评；默认模板用于新用户注册后自动分配。" />
+      <p class="service-muted text-sm">一次发布可组合量表、神经心理、对话、语音和表情测评；默认模板用于新用户注册后自动分配。</p>
       <button class="service-button service-outline self-start md:self-auto" type="button" @click="loadAll">
         <RefreshCw class="h-4 w-4" />
         刷新

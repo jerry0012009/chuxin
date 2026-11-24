@@ -161,7 +161,6 @@ onBeforeUnmount(() => {
           <button class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200" @click="router.back()">
             <ChevronLeft class="h-5 w-5" />
           </button>
-          <h1 class="text-lg font-black text-slate-900 dark:text-white">对接管理员</h1>
         </div>
         <button class="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800" @click="showToast('目前暂无新的管理员动态', 'info')">
           <Bell class="h-5 w-5" />

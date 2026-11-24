@@ -597,7 +597,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bg-background pb-12">
+  <div class="workspace-stack">
     <div
       v-if="toastMessage"
       class="fixed left-1/2 top-[72px] z-[70] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl"
@@ -607,11 +607,11 @@ onBeforeUnmount(() => {
       {{ toastMessage }}
     </div>
     <div
-      class="overflow-hidden px-5 pb-16 pt-8 text-white md:px-8 md:pb-20 md:pt-12"
+      class="relative isolate overflow-hidden rounded-md p-4 text-white md:p-6"
       :class="customBackgroundUrl ? 'bg-slate-900' : `bg-gradient-to-br ${currentBackgroundPreset.className}`"
       :style="headerStyle"
     >
-      <div class="page-grid relative">
+      <div class="relative">
         <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
         <div class="absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
 
@@ -633,9 +633,9 @@ onBeforeUnmount(() => {
 
           <div class="min-w-0 flex-1 pt-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="truncate text-xl font-bold md:text-2xl">
+              <h2 class="break-all text-xl font-bold">
                 {{ authState.profile?.username || state.profile.username || '心域用户' }}
-              </h1>
+              </h2>
               <span class="rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white">
                 已认证
               </span>
@@ -666,7 +666,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="page-grid relative z-10 -mt-10 space-y-4 pb-10">
+    <div class="workspace-stack">
       <BaseCard class="border-white/60 bg-white/75 backdrop-blur-xl dark:bg-slate-900/75">
         <div class="relative overflow-hidden rounded-[8px]">
           <div v-if="reportLoading" class="absolute inset-x-0 bottom-0 h-1 bg-slate-200/50">
@@ -974,7 +974,7 @@ onBeforeUnmount(() => {
             >
               <X class="h-6 w-6" />
             </button>
-            <h1 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">多模态报告</h1>
+            <h2 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">多模态报告</h2>
           </div>
           <div class="flex items-center gap-2">
             <button class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-testid="profile-fusion-history" @click="openReportHistory">

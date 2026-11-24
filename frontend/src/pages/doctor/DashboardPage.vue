@@ -176,7 +176,6 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <header class="dashboard-title"><h1>数据看板</h1><p>参与者评估与预警概况</p></header>
     <p v-if="loadFailed" class="service-card p-4 text-sm" role="alert">看板数据暂时无法加载。 <button class="service-link" type="button" @click="loadDashboard">重试</button></p>
     <template v-else>
 
@@ -270,11 +269,9 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.dashboard { display: grid; gap: 24px; }
-.dashboard-title { padding-bottom: 15px; border-bottom: 1px solid var(--service-gold); }
-.dashboard-title h1 { font-size: 31px; line-height: 1.25; font-weight: 750; }
-.dashboard-title p, .dashboard-section-head p { margin-top: 4px; color: var(--service-muted); font-size: 13px; }
-.dashboard-operations { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, .42fr); gap: 24px; }
+.dashboard { display: grid; gap: var(--workspace-gap); }
+.dashboard-section-head p { margin-top: 4px; color: var(--service-muted); font-size: 13px; }
+.dashboard-operations { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, .42fr); gap: var(--workspace-gap); }
 .dashboard-queue { min-width: 0; background: var(--service-panel); border: 1px solid var(--service-border); border-top: 2px solid var(--service-deep); }
 .dashboard-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; padding-block: 0 12px; }
 .dashboard-section-head h2, .dashboard-metrics h2 { font-size: 19px; font-weight: 720; }
@@ -311,7 +308,7 @@ onUnmounted(() => {
 .dashboard-table thead th:nth-child(4) { width: 10%; }
 .dashboard-score { font-variant-numeric: tabular-nums; }
 .dashboard-mobile-label { display: none; }
-.dashboard-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.dashboard-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--workspace-gap); }
 .dashboard-insights > section { border-top: 1px solid var(--service-border); padding-top: 14px; }
 .dashboard-insights .dashboard-empty { background: var(--workspace-warm); }
 .dashboard-trend { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -323,9 +320,7 @@ onUnmounted(() => {
 .dashboard-notes { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--service-border); font-size: 14px; color: var(--service-muted); }
 .dashboard-notes h2 { color: var(--service-ink); font-weight: 720; }
 @media (max-width: 700px) {
-  .dashboard { gap: 18px; }
-  .dashboard-title h1 { font-size: 25px; }
-  .dashboard-operations, .dashboard-insights { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .dashboard-operations, .dashboard-insights { grid-template-columns: minmax(0, 1fr); }
   .dashboard-section-head { padding-bottom: 8px; }
   .dashboard-queue .dashboard-section-head { padding: 8px 10px; }
   .dashboard-risks > div { padding-inline: 10px; }

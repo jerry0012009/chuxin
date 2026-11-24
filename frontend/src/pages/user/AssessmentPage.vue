@@ -2580,7 +2580,7 @@ onBeforeUnmount(() => {
             >
               <X class="h-6 w-6" />
             </button>
-            <h1 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">AI多模态报告</h1>
+            <h2 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">AI多模态报告</h2>
           </div>
           <div class="flex items-center gap-2">
             <button class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-testid="fusion-history-trigger" @click="openFusionHistory">
@@ -2853,11 +2853,8 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else class="service-width py-5 sm:py-7 assessment-workspace">
-      <header class="assessment-heading">
-        <h1>AI 多模态评估</h1>
-        <p>{{ multimodalTaskMode ? activeMultimodalTaskTitle : '自由测评' }}</p>
-      </header>
+    <div v-else class="workspace-stack assessment-workspace">
+      <p class="assessment-context">{{ multimodalTaskMode ? activeMultimodalTaskTitle : '自由测评' }}</p>
       <div class="workspace-content">
         <div class="assessment-modules" role="group" aria-label="测评模块" data-testid="assessment-step-navigation">
           <button v-for="(item, index) in steps" :key="item.id" class="assessment-module rounded-none" type="button" :aria-pressed="step === item.id" :aria-controls="`assessment-panel-${item.id}`" :data-testid="'assessment-step-' + item.id" @click="step = item.id">
@@ -3704,10 +3701,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.assessment-workspace { padding-bottom: 40px; }
-.assessment-heading { margin-bottom: 20px; }
-.assessment-heading h1 { font-size: 31px; line-height: 1.25; font-weight: 750; }
-.assessment-heading p { margin-top: 6px; color: var(--service-muted); font-size: 14px; overflow-wrap: anywhere; }
+.assessment-context { color: var(--service-muted); font-size: 14px; overflow-wrap: anywhere; }
 .assessment-workspace .workspace-content { display: grid; align-items: start; grid-template-columns: 192px minmax(0, 1fr) 203px; background: none; border: 0; padding: 0; gap: 0 16px; border-top: 1px solid var(--service-gold); }
 .assessment-workspace .workspace-content > section { min-width: 0; width: 100%; max-width: none; margin-inline: 0; padding: 19px 24px 12px; background: var(--service-panel); border-inline: 1px solid var(--service-border); border-bottom: 1px solid var(--service-border); }
 .assessment-workspace .assessment-modules { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
@@ -3748,8 +3742,6 @@ onBeforeUnmount(() => {
   .assessment-workspace .assessment-module[aria-pressed='true'] { border-bottom-color: var(--service-red); }
 }
 @media (max-width: 680px) {
-  .assessment-heading { margin-bottom: 14px; }
-  .assessment-heading h1 { font-size: 25px; }
   .assessment-workspace .workspace-content { grid-template-columns: minmax(0, 1fr); }
   .assessment-workspace .workspace-content > section { padding: 12px; }
   .assessment-workspace .assessment-module { grid-template-columns: auto minmax(0, auto); justify-content: center; gap: 5px; padding: 6px 4px; font-size: 13px; }

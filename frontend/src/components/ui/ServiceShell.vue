@@ -10,8 +10,7 @@ import '@/styles/plateau-workspace.css'
 const props = defineProps<{
   navigation: { path: string; label: string; icon: Component }[]
   area: string
-  title?: string
-  hero?: 'compact' | 'quiet'
+  title: string
   home: string
 }>()
 
@@ -44,7 +43,7 @@ watch(() => route.fullPath, () => { open.value = false })
         </div>
       </div>
     </nav>
-    <ServiceHero v-if="hero" :variant="hero" :title="title" :eyebrow="hero === 'compact' ? area : undefined" />
-    <main class="service-main"><slot /></main>
+    <ServiceHero :title="title"><slot name="header-action" /></ServiceHero>
+    <main class="service-main service-width"><slot /></main>
   </div>
 </template>

@@ -60,6 +60,7 @@ describe('role workspace layouts', () => {
     expect(wrapper.text()).not.toContain('超级管理员')
     expect(wrapper.text()).toContain('管理员后台')
     expect(wrapper.text()).toContain('数据看板')
+    expect(wrapper.findAll('h1').map((heading) => heading.text())).toEqual(['数据看板'])
     expect(wrapper.text()).toContain('参与者管理')
     expect(wrapper.text()).toContain('发布测评任务')
     expect(wrapper.text()).toContain('量表测评')

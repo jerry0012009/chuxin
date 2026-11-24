@@ -92,9 +92,9 @@ onMounted(loadPlan)
 </script>
 
 <template>
-  <div class="service-width py-5 sm:py-7 space-y-7">
+  <div class="workspace-stack">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="service-sec-title">今日任务</h1>
+      <h2 class="service-sec-title">今日任务</h2>
       <div class="flex gap-2"><button class="service-button service-outline" type="button" @click="router.back()"><ChevronLeft aria-hidden="true" />返回</button>
       <button class="service-button service-outline" type="button" @click="loadPlan"><RefreshCw aria-hidden="true" />刷新</button></div>
     </div>

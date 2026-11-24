@@ -124,9 +124,9 @@ onBeforeUnmount(clearTimer)
 </script>
 
 <template>
-  <div class="bg-background pb-12">
-    <div class="sticky top-0 z-20 border-b border-slate-100 bg-white/85 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
-      <div class="mx-auto flex max-w-5xl items-center justify-between">
+  <div class="workspace-stack">
+    <div class="sticky top-0 z-20 border-b border-slate-100 bg-white/85 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
+      <div class="flex items-center justify-between">
         <button class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" type="button" @click="router.push(returnTo)">
           <ChevronLeft class="h-4 w-4" />
           返回任务
@@ -135,7 +135,7 @@ onBeforeUnmount(clearTimer)
       </div>
     </div>
 
-    <main class="mx-auto max-w-5xl space-y-6 px-4 pt-6">
+    <div class="workspace-stack">
       <section class="overflow-hidden rounded-[32px] border border-white bg-white shadow-xl shadow-cyan-100/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
         <div class="service-band p-6">
           <div class="flex items-start justify-between gap-4">
@@ -144,7 +144,7 @@ onBeforeUnmount(clearTimer)
                 <Waves class="h-4 w-4" />
                 脑机干预
               </div>
-              <h1 class="mt-5 text-3xl font-black">{{ mode.title }}</h1>
+              <h2 class="mt-3 text-xl font-bold">{{ mode.title }}</h2>
               <p class="mt-2 text-sm leading-7 text-white/85">{{ mode.subtitle }}</p>
             </div>
             <div class="grid h-16 w-16 place-items-center rounded-3xl bg-white/20 backdrop-blur">
@@ -197,6 +197,6 @@ onBeforeUnmount(clearTimer)
       <BiosignalMeditationDemo v-if="isMeditationMode" />
       <WebEegNeurofeedbackDemo v-else-if="isNeurofeedbackMode" />
       <RealtimeSignalPanel v-else-if="isSignalsMode" />
-    </main>
+    </div>
   </div>
 </template>

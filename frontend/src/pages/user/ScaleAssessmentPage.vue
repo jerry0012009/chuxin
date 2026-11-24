@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import SectionTitle from '@/components/ui/SectionTitle.vue'
+import { uniqueScaleRecords } from '@/lib/scale-record-summary'
 import { getFreeScaleSurveys, getMyScaleRecords, startFreeScaleRecord, startScaleRecord, submitScaleRecord } from '@/db/api'
 import type { ScaleDistributionRecord, ScaleQuestion, ScaleSurvey, ScaleWarningLevel } from '@/types'
 
@@ -78,7 +79,7 @@ const loadRecords = async () => {
   errorMessage.value = ''
   try {
     const [nextRecords, nextFreeSurveys] = await Promise.all([getMyScaleRecords(), getFreeScaleSurveys()])
-    records.value = nextRecords
+    records.value = uniqueScaleRecords(nextRecords)
     freeSurveys.value = nextFreeSurveys
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '加载量表测评失败'
@@ -269,17 +270,12 @@ onBeforeUnmount(clearReportReturnTimers)
 </script>
 
 <template>
-  <div class="page-grid py-6 md:py-8">
-    <div class="space-y-6">
+  <div>
+    <div class="workspace-stack">
       <div class="service-card service-card-highlight p-4 sm:p-5">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
-              <ClipboardList class="h-4 w-4" />
-              独立量表测评
-            </div>
-            <h1 class="mt-2 text-xl font-bold md:text-2xl">量表测评</h1>
-            <p class="service-muted mt-2 max-w-2xl text-sm leading-6">
+            <p class="service-muted max-w-2xl text-sm leading-6">
               查看管理员分发的标准化量表任务，也可以进入管理员开放的自由测评，完成后自动生成维度报告和风险提示。
             </p>
           </div>
@@ -381,6 +377,7 @@ onBeforeUnmount(clearReportReturnTimers)
           <div
             v-for="record in filteredRecords"
             :key="record.id"
+            :data-record-id="record.id"
             class="rounded-[24px] border border-slate-100 bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900"
           >
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -395,7 +392,8 @@ onBeforeUnmount(clearReportReturnTimers)
                 </div>
                 <h3 class="mt-3 text-lg font-bold text-slate-900 dark:text-white">{{ record.survey_title || '未命名量表' }}</h3>
                 <p class="mt-1 text-sm text-slate-500">{{ record.plan_title || '量表测评' }}</p>
-                <p class="mt-3 text-xs text-slate-400">有效期：{{ dateText(record.start_at) }} - {{ dateText(record.end_at) }}</p>
+                <p v-if="record.status === 'completed' && record.completed_at" class="service-muted mt-3 text-sm">完成时间：<time :datetime="record.completed_at">{{ dateText(record.completed_at) }}</time></p>
+                <p v-else class="mt-3 text-xs text-slate-400">有效期：{{ dateText(record.start_at) }} - {{ dateText(record.end_at) }}</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button

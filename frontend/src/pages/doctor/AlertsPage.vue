@@ -129,7 +129,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="workspace-stack">
     <Transition name="toast-slide">
       <div
         v-if="toastMessage"
@@ -141,10 +141,7 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <header class="alert-queue-title">
-      <h1>风险预警</h1>
-      <p v-if="latestAlertDate">最新预警 · {{ new Date(latestAlertDate).toLocaleString('zh-CN') }}</p>
-    </header>
+    <p v-if="latestAlertDate" class="alert-queue-date">最新预警 · {{ new Date(latestAlertDate).toLocaleString('zh-CN') }}</p>
 
     <div class="service-tabs" role="group" aria-label="预警状态">
       <button
@@ -251,9 +248,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.alert-queue-title { border-bottom: 1px solid var(--service-gold); padding-bottom: 14px; }
-.alert-queue-title h1 { font-size: 29px; line-height: 1.25; font-weight: 750; }
-.alert-queue-title p { margin-top: 7px; color: var(--service-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.alert-queue-date { color: var(--service-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .alert-tab-count { font-variant-numeric: tabular-nums; }
 .alert-queue-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 15px; background: var(--workspace-warm); color: var(--service-muted); font-size: 14px; }
 .alert-queue-state svg { width: 18px; height: 18px; }
@@ -266,7 +261,6 @@ onUnmounted(() => {
 .alert-queue-detail { display: grid; gap: 4px; white-space: pre-line; }
 .alert-queue-action { justify-self: end; }
 @media (max-width: 600px) {
-  .alert-queue-title h1 { font-size: 25px; }
   .alert-queue-detail, .alert-queue-action { grid-column: 1 / -1; }
 }
 </style>

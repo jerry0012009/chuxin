@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  ArrowLeft,
   ArrowRight,
   AlertTriangle,
   AudioLines,
@@ -22,7 +21,7 @@ import {
   Video,
 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import SectionTitle from '@/components/ui/SectionTitle.vue'
 import ServiceStatus from '@/components/ui/ServiceStatus.vue'
@@ -414,14 +413,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="service-width py-6 sm:py-8">
-    <div class="space-y-6">
-      <nav aria-label="位置" class="service-muted flex flex-wrap items-center gap-2 text-sm">
-        <RouterLink class="service-link inline-flex items-center gap-1" to="/"><ArrowLeft class="h-4 w-4" aria-hidden="true" />我的工作台</RouterLink>
-        <span aria-hidden="true">/</span><span>测评任务</span>
-      </nav>
-      <h1 class="text-2xl font-bold sm:text-[30px]">测评任务详情</h1>
-
+  <div>
+    <div class="workspace-stack">
       <div v-if="loading" class="service-muted flex items-center gap-2 text-sm" role="status"><Loader2 class="h-5 w-5 animate-spin" aria-hidden="true" />正在加载测评任务…</div>
       <div v-if="errorMessage" class="service-card bg-rose-50 p-4 text-sm font-semibold text-rose-800" role="alert">
         {{ errorMessage }} <button v-if="!taskDetail" class="service-link ml-2" type="button" @click="loadTasks">重试</button>
