@@ -46,6 +46,8 @@ describe('BrainInterventionPage neurofeedback demo', () => {
 
     expect(wrapper.text()).toContain('神经反馈训练')
     expect(wrapper.text()).toContain('实时生理信号')
+    expect(wrapper.text()).toContain('模拟记录')
+    expect(wrapper.findAll('button').map((button) => button.text())).not.toContain('返回任务')
     expect(wrapper.text()).not.toContain('Web EEG Neurofeedback Training Demo')
     expect(wrapper.get('[data-testid="realtime-signal-panel"]').attributes('data-testid')).toBe('realtime-signal-panel')
   })

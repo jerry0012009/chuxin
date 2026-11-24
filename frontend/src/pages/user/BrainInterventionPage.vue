@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, BrainCircuit, CheckCircle2, ChevronLeft, Clock, Loader2, Radio, Sparkles, SunMedium, Waves } from 'lucide-vue-next'
+import { Activity, BrainCircuit, CheckCircle2, Clock, Loader2, Radio, Sparkles, SunMedium, Waves } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BiosignalMeditationDemo from '@/components/neurofeedback/BiosignalMeditationDemo.vue'
@@ -125,78 +125,68 @@ onBeforeUnmount(clearTimer)
 
 <template>
   <div class="workspace-stack">
-    <div class="sticky top-0 z-20 border-b border-slate-100 bg-white/85 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
-      <div class="flex items-center justify-between">
-        <button class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" type="button" @click="router.push(returnTo)">
-          <ChevronLeft class="h-4 w-4" />
-          返回任务
-        </button>
-        <span class="rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-700 dark:bg-cyan-950/30 dark:text-cyan-200">模拟记录</span>
-      </div>
-    </div>
-
-    <div class="workspace-stack">
-      <section class="overflow-hidden rounded-[32px] border border-white bg-white shadow-xl shadow-cyan-100/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-        <div class="service-band p-6">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <div class="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
-                <Waves class="h-4 w-4" />
-                脑机干预
-              </div>
-              <h2 class="mt-3 text-xl font-bold">{{ mode.title }}</h2>
-              <p class="mt-2 text-sm leading-7 text-white/85">{{ mode.subtitle }}</p>
+    <section class="overflow-hidden rounded-[32px] border border-white bg-white shadow-xl shadow-cyan-100/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+      <div class="service-band p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1">
+                <Waves class="h-4 w-4" />脑机干预
+              </span>
+              <span class="rounded-full bg-white/20 px-3 py-1">模拟记录</span>
             </div>
-            <div class="grid h-16 w-16 place-items-center rounded-3xl bg-white/20 backdrop-blur">
-              <component :is="mode.icon" class="h-8 w-8" />
-            </div>
+            <h2 class="mt-3 text-xl font-bold">{{ mode.title }}</h2>
+            <p class="mt-2 text-sm leading-7 text-white/85">{{ mode.subtitle }}</p>
+          </div>
+          <div class="grid h-16 w-16 place-items-center rounded-3xl bg-white/20 backdrop-blur">
+            <component :is="mode.icon" class="h-8 w-8" />
           </div>
         </div>
+      </div>
 
-        <div class="grid gap-6 p-6 md:grid-cols-[1fr_280px]">
-          <div class="space-y-5">
-            <div class="rounded-[24px] bg-slate-50 p-5 dark:bg-slate-950">
-              <p class="text-sm leading-7 text-slate-600 dark:text-slate-300">{{ mode.description }}</p>
-            </div>
-            <div class="grid gap-3 sm:grid-cols-3">
-              <router-link v-for="(item, key) in modes" :key="key" :to="{ path: `/brain-intervention/${key}`, query: route.query }" class="rounded-2xl border p-4 text-sm font-bold transition" :class="modeKey === key ? 'border-cyan-300 bg-cyan-50 text-cyan-700' : 'border-slate-100 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950'">
-                {{ item.title }}
-              </router-link>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:text-slate-200" type="button" @click="router.push('/brain-intervention/reports')">
-                <Clock class="h-4 w-4" />
-                查看训练报告
-              </button>
-            </div>
-            <div v-if="errorMessage" class="rounded-2xl bg-rose-50 p-4 text-sm font-bold text-rose-600 dark:bg-rose-950/30 dark:text-rose-200">{{ errorMessage }}</div>
+      <div class="grid gap-6 p-6 md:grid-cols-[1fr_280px]">
+        <div class="space-y-5">
+          <div class="rounded-[24px] bg-slate-50 p-5 dark:bg-slate-950">
+            <p class="text-sm leading-7 text-slate-600 dark:text-slate-300">{{ mode.description }}</p>
           </div>
-
-          <div class="rounded-[28px] border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800 dark:bg-slate-950">
-            <div class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white text-cyan-600 shadow-sm dark:bg-slate-900">
-              <CheckCircle2 v-if="completed" class="h-10 w-10 text-emerald-500" />
-              <Clock v-else class="h-10 w-10" />
-            </div>
-            <p class="mt-4 text-sm font-bold text-slate-500">{{ completed ? '今日已完成' : '倒计时完成后可记录' }}</p>
-            <p class="mt-2 text-4xl font-black text-slate-900 dark:text-white">{{ completed ? 'OK' : remaining }}</p>
-            <button
-              class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black transition"
-              :class="canComplete || completed ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-400 dark:bg-slate-800'"
-              :disabled="(!canComplete && !completed) || completing"
-              type="button"
-              @click="completed ? router.push(returnTo) : completeTask()"
-            >
-              <Loader2 v-if="completing" class="h-4 w-4 animate-spin" />
-              <Sparkles v-else class="h-4 w-4" />
-              {{ completed ? '返回任务中心' : canComplete ? '记录完成' : '请稍候' }}
+          <div class="grid gap-3 sm:grid-cols-3">
+            <router-link v-for="(item, key) in modes" :key="key" :to="{ path: `/brain-intervention/${key}`, query: route.query }" class="rounded-2xl border p-4 text-sm font-bold transition" :class="modeKey === key ? 'border-cyan-300 bg-cyan-50 text-cyan-700' : 'border-slate-100 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950'">
+              {{ item.title }}
+            </router-link>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:text-slate-200" type="button" @click="router.push('/brain-intervention/reports')">
+              <Clock class="h-4 w-4" />
+              查看训练报告
             </button>
           </div>
+          <div v-if="errorMessage" class="rounded-2xl bg-rose-50 p-4 text-sm font-bold text-rose-600 dark:bg-rose-950/30 dark:text-rose-200">{{ errorMessage }}</div>
         </div>
-      </section>
 
-      <BiosignalMeditationDemo v-if="isMeditationMode" />
-      <WebEegNeurofeedbackDemo v-else-if="isNeurofeedbackMode" />
-      <RealtimeSignalPanel v-else-if="isSignalsMode" />
-    </div>
+        <div class="rounded-[28px] border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800 dark:bg-slate-950">
+          <div class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white text-cyan-600 shadow-sm dark:bg-slate-900">
+            <CheckCircle2 v-if="completed" class="h-10 w-10 text-emerald-500" />
+            <Clock v-else class="h-10 w-10" />
+          </div>
+          <p class="mt-4 text-sm font-bold text-slate-500">{{ completed ? '今日已完成' : '倒计时完成后可记录' }}</p>
+          <p class="mt-2 text-4xl font-black text-slate-900 dark:text-white">{{ completed ? 'OK' : remaining }}</p>
+          <button
+            class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black transition"
+            :class="canComplete || completed ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-400 dark:bg-slate-800'"
+            :disabled="(!canComplete && !completed) || completing"
+            type="button"
+            @click="completed ? router.push(returnTo) : completeTask()"
+          >
+            <Loader2 v-if="completing" class="h-4 w-4 animate-spin" />
+            <Sparkles v-else class="h-4 w-4" />
+            {{ completed ? '返回任务中心' : canComplete ? '记录完成' : '请稍候' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <BiosignalMeditationDemo v-if="isMeditationMode" />
+    <WebEegNeurofeedbackDemo v-else-if="isNeurofeedbackMode" />
+    <RealtimeSignalPanel v-else-if="isSignalsMode" />
   </div>
 </template>
