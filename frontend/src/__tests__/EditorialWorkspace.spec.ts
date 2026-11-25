@@ -104,6 +104,11 @@ describe('editorial workspace', () => {
   it('keeps the evaluation action, session, report gate and history focus across module switches', async () => {
     const wrapper = mount(AssessmentPage, { attachTo: document.body })
     await flushPromises()
+    expect(wrapper.get('[data-testid="assessment-guide"]').findAll('li').map((item) => item.text())).toEqual([
+      '对话评估｜选择量表，按提示回答',
+      '语音识别｜录制或上传一段语音',
+      '表情识别｜开启摄像头，按提示完成采集',
+    ])
     const history = wrapper.get('[data-testid="scale-history-trigger"]')
     await history.trigger('click')
     await flushPromises()

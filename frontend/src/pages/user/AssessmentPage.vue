@@ -2855,6 +2855,11 @@ onBeforeUnmount(() => {
 
     <div v-else class="workspace-stack assessment-workspace">
       <p class="assessment-context">{{ multimodalTaskMode ? activeMultimodalTaskTitle : '自由测评' }}</p>
+      <ol class="assessment-guide" aria-label="评估方式说明" data-testid="assessment-guide">
+        <li><strong>对话评估</strong><span aria-hidden="true">｜</span><span>选择量表，按提示回答</span></li>
+        <li><strong>语音识别</strong><span aria-hidden="true">｜</span><span>录制或上传一段语音</span></li>
+        <li><strong>表情识别</strong><span aria-hidden="true">｜</span><span>开启摄像头，按提示完成采集</span></li>
+      </ol>
       <div class="workspace-content">
         <div class="assessment-modules" role="group" aria-label="测评模块" data-testid="assessment-step-navigation">
           <button v-for="(item, index) in steps" :key="item.id" class="assessment-module rounded-none" type="button" :aria-pressed="step === item.id" :aria-controls="`assessment-panel-${item.id}`" :data-testid="'assessment-step-' + item.id" @click="step = item.id">
@@ -3702,6 +3707,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .assessment-context { color: var(--service-muted); font-size: 14px; overflow-wrap: anywhere; }
+.assessment-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; padding: 16px 0; border-block: 1px solid var(--service-border); color: var(--service-muted); font-size: 14px; line-height: 1.8; }
+.assessment-guide li { min-width: 0; overflow-wrap: anywhere; }
+.assessment-guide strong { color: var(--service-deep); font-weight: 700; }
 .assessment-workspace .workspace-content { display: grid; align-items: start; grid-template-columns: 192px minmax(0, 1fr) 203px; background: none; border: 0; padding: 0; gap: 0 16px; border-top: 1px solid var(--service-gold); }
 .assessment-workspace .workspace-content > section { min-width: 0; width: 100%; max-width: none; margin-inline: 0; padding: 19px 24px 12px; background: var(--service-panel); border-inline: 1px solid var(--service-border); border-bottom: 1px solid var(--service-border); }
 .assessment-workspace .assessment-modules { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
@@ -3742,6 +3750,7 @@ onBeforeUnmount(() => {
   .assessment-workspace .assessment-module[aria-pressed='true'] { border-bottom-color: var(--service-red); }
 }
 @media (max-width: 680px) {
+  .assessment-guide { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 12px; }
   .assessment-workspace .workspace-content { grid-template-columns: minmax(0, 1fr); }
   .assessment-workspace .workspace-content > section { padding: 12px; }
   .assessment-workspace .assessment-module { grid-template-columns: auto minmax(0, auto); justify-content: center; gap: 5px; padding: 6px 4px; font-size: 13px; }

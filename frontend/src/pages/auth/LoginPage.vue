@@ -349,7 +349,7 @@ async function submitAuth() {
   .login-composition {
     min-height: calc(100svh - 4px);
     display: grid;
-    grid-template-rows: auto minmax(24px, 1.2fr) auto minmax(19px, .8fr) auto;
+    grid-template-rows: auto minmax(24px, 1fr) auto minmax(24px, 1fr) auto;
     padding-bottom: 0;
   }
   .login-title { grid-row: 1; padding: 32px 8px 16px; }
