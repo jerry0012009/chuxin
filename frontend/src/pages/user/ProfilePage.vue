@@ -343,20 +343,6 @@ const openReportHistory = async () => {
 }
 
 const currentAvatarPreset = computed(() => PRESET_AVATARS.find((item) => item.id === selectedAvatar.value) || PRESET_AVATARS[4])
-const currentBackgroundPreset = computed(
-  () => PRESET_BACKGROUNDS.find((item) => item.id === selectedBackground.value) || PRESET_BACKGROUNDS[2],
-)
-
-const headerStyle = computed(() => {
-  if (customBackgroundUrl.value) {
-    return {
-      backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url(${customBackgroundUrl.value})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-    }
-  }
-  return {}
-})
 
 const avatarImageUrl = computed(() => customAvatarUrl.value)
 
@@ -606,15 +592,8 @@ onBeforeUnmount(() => {
     >
       {{ toastMessage }}
     </div>
-    <div
-      class="relative isolate overflow-hidden rounded-md p-4 text-white md:p-6"
-      :class="customBackgroundUrl ? 'bg-slate-900' : `bg-gradient-to-br ${currentBackgroundPreset.className}`"
-      :style="headerStyle"
-    >
+    <div class="relative isolate overflow-hidden rounded-md bg-[var(--service-deep)] p-4 text-white md:p-6">
       <div class="relative">
-        <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
-        <div class="absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-
         <div class="relative flex items-start gap-4 md:gap-6">
           <div class="relative shrink-0">
             <div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-white/80 bg-white shadow-xl md:h-20 md:w-20">
