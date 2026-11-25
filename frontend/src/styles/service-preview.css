@@ -83,6 +83,17 @@
 .service-hero-inner { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 90px; }
 .service-hero-copy { min-width: 0; padding-block: 12px; }
 .service-palace { position: absolute; z-index: -1; bottom: 0; right: -12px; width: min(54%, 300px); height: auto; opacity: .22; mask-image: linear-gradient(to right, transparent, black 25%, black 96%, transparent), linear-gradient(to top, transparent, black 20%); mask-composite: intersect; }
+.service-hero--compact .service-palace {
+  inset-block: 3px;
+  inset-inline-end: 0;
+  width: 54%;
+  height: calc(100% - 6px);
+  object-fit: contain;
+  object-position: right center;
+  opacity: .84;
+  mask-image: none;
+  pointer-events: none;
+}
 .service-hero-title { color: #54252a; font-size: 21px; font-weight: 720; line-height: 1.25; overflow-wrap: anywhere; }
 .service-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: #74494a; font-size: 12px; font-weight: 650; }
 .service-kicker::before { content: ''; width: 22px; height: 1px; flex-shrink: 0; background: var(--service-gold); }

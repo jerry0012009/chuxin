@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { palaceImage } from '@/lib/service-preview'
+const headerPalace = `${import.meta.env.BASE_URL}images/potala-header.webp`
 
 defineProps<{ title: string }>()
 </script>
@@ -7,7 +7,7 @@ defineProps<{ title: string }>()
 <template>
   <header class="service-hero service-hero--compact" data-testid="service-page-header">
     <div class="service-width service-hero-inner">
-      <img class="service-palace" :src="palaceImage" alt="" width="1200" height="524" />
+      <img class="service-palace" :src="headerPalace" alt="" width="810" height="128" />
       <h1 class="service-hero-title">{{ title }}</h1>
       <slot />
     </div>
