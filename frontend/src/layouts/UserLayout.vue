@@ -31,8 +31,19 @@ const detailTitles: Record<string, string> = {
   '/profile/about': '关于我们',
 }
 
+const profileSubpages = new Set(['/profile/personal', '/profile/smart-band', '/profile/privacy', '/profile/subscription', '/profile/connect-doctor', '/profile/about'])
+const taskDetail = computed(() => Boolean(route.params.assigneeId && route.path.startsWith('/assessment-tasks/')))
+const backLink = computed(() => {
+  if (taskDetail.value) return { to: '/assessment-tasks', label: '返回测评任务' }
+  if (profileSubpages.has(route.path)) return { to: '/profile', label: '返回个人中心' }
+  if (route.path === '/assessment/htp') return { to: '/assessment', label: '返回 AI 多模态评估' }
+  if (route.path === '/brain-intervention/reports' || route.path.startsWith('/brain-intervention/reports/')) {
+    return { to: '/brain-intervention', label: '返回脑机调控' }
+  }
+})
+
 const pageTitle = computed(() => {
-  if (route.params.assigneeId && route.path.startsWith('/assessment-tasks/')) return '测评任务详情'
+  if (taskDetail.value) return '测评任务详情'
   if (route.path.startsWith('/record')) return '情绪记录'
   if (route.path.startsWith('/brain-intervention/reports')) return '脑机训练报告'
   if (route.path.startsWith('/neuropsych-assessment/report')) return '神经心理报告'
@@ -49,11 +60,9 @@ onMounted(() => {
 
 <template>
   <ServiceShell :navigation="navigation" area="用户服务" :title="pageTitle" home="/">
-    <template #header-action>
-      <RouterLink v-if="route.path === '/assessment-tasks' || route.path.startsWith('/assessment-tasks/')" to="/" class="service-link service-header-back">
-        <ArrowLeft aria-hidden="true" />返回工作台
-      </RouterLink>
-    </template>
+    <RouterLink v-if="backLink" :to="backLink.to" class="service-link service-content-back" data-testid="page-back-link">
+      <ArrowLeft aria-hidden="true" />{{ backLink.label }}
+    </RouterLink>
     <RouterView />
   </ServiceShell>
 </template>

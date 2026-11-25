@@ -3,7 +3,6 @@ import {
   Award,
   Brain,
   Check,
-  ChevronLeft,
   Heart,
   Mail,
   MessageSquare,
@@ -12,9 +11,7 @@ import {
   Users,
   Zap,
 } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
 
 const features = [
   {
@@ -57,12 +54,6 @@ const highlights = [
 
 <template>
   <div class="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 pb-20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-    <div class="sticky top-0 z-30 flex items-center gap-4 border-b border-slate-200/50 bg-white/80 px-4 py-4 backdrop-blur-xl dark:border-slate-800/50 dark:bg-slate-950/80">
-      <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800" @click="router.back()">
-        <ChevronLeft class="h-6 w-6 text-slate-700 dark:text-slate-200" />
-      </button>
-    </div>
-
     <main class="mx-auto max-w-md space-y-10 px-6 pt-6">
       <section class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-8 shadow-2xl" data-testid="about-hero">
         <div class="absolute inset-0 overflow-hidden">

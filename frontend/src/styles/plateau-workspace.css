@@ -48,8 +48,8 @@
 .plateau-workspace .service-nav :is(a, button):focus-visible { outline-offset: -3px; }
 .plateau-workspace .service-hero--compact .service-hero-inner { min-height: 68px; }
 .plateau-workspace .service-hero-inner { justify-content: space-between; gap: 8px; }
-.plateau-workspace .service-header-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; white-space: nowrap; }
-.plateau-workspace .service-header-back svg { width: 16px; height: 16px; }
+.plateau-workspace .service-content-back { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 8px; font-size: 14px; }
+.plateau-workspace .service-content-back svg { width: 16px; height: 16px; }
 .plateau-workspace .service-main { padding-block: var(--workspace-inset) 40px; }
 .plateau-workspace .workspace-stack { display: flex; flex-direction: column; gap: var(--workspace-gap); min-width: 0; }
 .plateau-workspace .service-sec-title::before { width: 3px; border-radius: 0; background: var(--service-gold); }

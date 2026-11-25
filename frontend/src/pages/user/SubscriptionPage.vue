@@ -2,7 +2,6 @@
 import {
   ArrowRight,
   Check,
-  ChevronLeft,
   CreditCard,
   Crown,
   History,
@@ -12,7 +11,6 @@ import {
   Zap,
 } from 'lucide-vue-next'
 import { onBeforeUnmount, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 interface Plan {
   id: 'monthly' | 'yearly' | 'lifetime'
@@ -24,7 +22,6 @@ interface Plan {
   features: string[]
 }
 
-const router = useRouter()
 const selectedPlan = ref<Plan['id']>('yearly')
 const statusMessage = ref('')
 let subscribeTimer: number | null = null
@@ -94,12 +91,6 @@ onBeforeUnmount(() => {
       <Crown class="absolute right-8 top-0 h-40 w-40 rotate-12 text-white opacity-10" />
       <div class="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-3xl" />
       <div class="absolute right-1/3 top-10 h-20 w-20 rounded-full bg-white/10 blur-2xl" />
-
-      <div class="relative z-10 flex items-center gap-4 text-white">
-        <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/20" @click="router.back()">
-          <ChevronLeft class="h-6 w-6" />
-        </button>
-      </div>
 
       <div class="relative z-10 mt-6 px-2">
         <div class="flex items-center gap-4 rounded-3xl border border-white/20 bg-white/10 p-5 text-white backdrop-blur-xl">

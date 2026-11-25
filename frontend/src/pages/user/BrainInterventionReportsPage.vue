@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { trendLabel } from '@/lib/chart-labels'
-import { Activity, BrainCircuit, ChevronLeft, Loader2, Sparkles, TrendingUp } from 'lucide-vue-next'
+import { Activity, BrainCircuit, Loader2, Sparkles, TrendingUp } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getMyBrainInterventionReport, getMyBrainInterventionReports } from '@/db/api'
@@ -117,10 +117,6 @@ function polylinePoints(values: number[]) {
     <div class="workspace-stack">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <button class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" type="button" @click="router.push('/brain-intervention')">
-            <ChevronLeft class="h-4 w-4" />
-            返回脑机调控
-          </button>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">神经反馈训练记录用于回顾训练过程，不作为疾病诊断或疗效承诺。</p>
         </div>
         <div class="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-cyan-700 shadow-sm dark:bg-slate-900 dark:text-cyan-200">

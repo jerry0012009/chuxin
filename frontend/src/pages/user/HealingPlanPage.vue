@@ -3,7 +3,6 @@ import {
   Brain,
   Calendar,
   CheckCircle2,
-  ChevronLeft,
   ChevronRight,
   Clock,
   FileText,
@@ -95,8 +94,7 @@ onMounted(loadPlan)
   <div class="workspace-stack">
     <div class="flex items-center justify-between gap-3">
       <h2 class="service-sec-title">今日任务</h2>
-      <div class="flex gap-2"><button class="service-button service-outline" type="button" @click="router.back()"><ChevronLeft aria-hidden="true" />返回</button>
-      <button class="service-button service-outline" type="button" @click="loadPlan"><RefreshCw aria-hidden="true" />刷新</button></div>
+      <button class="service-button service-outline" type="button" @click="loadPlan"><RefreshCw aria-hidden="true" />刷新</button>
     </div>
     <p v-if="loading" role="status">正在加载干预计划…</p>
     <p v-else-if="errorMessage" role="alert" class="text-primary">{{ errorMessage }}</p>

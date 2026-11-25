@@ -2,7 +2,6 @@
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
   Bluetooth,
   Brain,
   CheckCircle,
@@ -20,7 +19,6 @@ import {
   Zap,
 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthSession } from '@/composables/useAuthSession'
 import { getWearableDataByDateRange, upsertWearableData } from '@/db/api'
 import type { BandConnectionStatus, SmartBandDevice, TimeRange, WearableData } from '@/types'
@@ -35,7 +33,6 @@ interface HealthInsight {
   recommendations: string[]
 }
 
-const router = useRouter()
 const { state: authState, ensureInitialized } = useAuthSession()
 
 const activeTab = ref<'overview' | 'charts' | 'ai'>('overview')
@@ -508,10 +505,7 @@ onBeforeUnmount(() => {
       <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-700" />
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(34,211,238,0.35),transparent_34%),radial-gradient(circle_at_15%_80%,rgba(99,102,241,0.38),transparent_30%)]" />
       <div class="relative z-10 mx-auto max-w-md">
-        <div class="mb-6 flex items-center justify-between">
-          <button class="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/20" @click="router.push('/profile')">
-            <ArrowLeft class="h-5 w-5" />
-          </button>
+        <div class="mb-6 flex items-center justify-end">
           <button class="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/20 disabled:opacity-60" :disabled="loading" @click="loadWearableData">
             <RefreshCw class="h-5 w-5" :class="loading ? 'animate-spin' : ''" />
           </button>

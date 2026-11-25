@@ -5,7 +5,6 @@ import {
   Brain,
   Brush,
   Calendar,
-  ChevronLeft,
   Eraser,
   HeartPulse,
   Home,
@@ -22,7 +21,6 @@ import {
   X,
 } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { multimodalAnalysis } from '@/db/api'
 
 type Tab = 'draw' | 'evaluate' | 'history' | 'test'
@@ -57,7 +55,6 @@ interface HtpHistoryItem {
   image?: string | null
 }
 
-const router = useRouter()
 
 const activeTab = ref<Tab>('draw')
 const canvasRef = ref<HTMLCanvasElement | null>(null)
@@ -412,16 +409,12 @@ onBeforeUnmount(() => {
       {{ toastMessage }}
     </div>
     <header class="sticky top-0 z-40 border-b border-slate-100 bg-white/85 px-4 py-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
-      <div class="mx-auto flex max-w-3xl items-center justify-between">
-        <button class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" type="button" @click="router.back()">
-          <ChevronLeft class="h-6 w-6" />
-        </button>
+      <div class="mx-auto flex max-w-3xl items-center justify-center">
         <div class="flex items-center gap-2">
           <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
             <Brain class="h-5 w-5" />
           </div>
         </div>
-        <div class="h-10 w-10" />
       </div>
     </header>
 
