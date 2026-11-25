@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Award,
+  AudioLines,
   Bookmark,
   CalendarDays,
   Check,
@@ -11,8 +12,8 @@ import {
   Copy,
   Eye,
   FileText,
-  Flame,
   Gamepad2,
+  Headphones,
   Heart,
   Hand,
   ImagePlus,
@@ -20,7 +21,10 @@ import {
   LoaderCircle,
   MessageCircle,
   Mic,
-  Music,
+  List,
+  Meh,
+  Moon,
+  NotebookPen,
   Pause,
   PenLine,
   Play,
@@ -36,6 +40,9 @@ import {
   Sparkles,
   Smartphone,
   Smile,
+  SmilePlus,
+  Frown,
+  Annoyed,
   Star,
   Target,
   TrendingUp,
@@ -52,7 +59,7 @@ import {
   MoveLeft,
   MoveRight,
 } from 'lucide-vue-next'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import { useAuthSession } from '@/composables/useAuthSession'
@@ -159,6 +166,8 @@ const selectedKnowledgeContent = ref<HealingContent | null>(null)
 const knowledgeDetailOpen = ref(false)
 const knowledgeShareDialogOpen = ref(false)
 const knowledgeVideoError = ref('')
+const knowledgeCloseButton = ref<HTMLButtonElement | null>(null)
+let knowledgeOpener: HTMLElement | null = null
 const generatedVideoThumbnails = ref<Record<string, string>>({})
 const videoThumbnailLoading = ref<Record<string, boolean>>({})
 const completedSession = ref<{
@@ -177,25 +186,25 @@ let toastTimer: number | null = null
 let interventionTimer: number | null = null
 
 const tabs = [
-  { key: 'meditation' as const, label: '冥想', icon: Music },
+  { key: 'meditation' as const, label: '冥想', icon: Headphones },
   { key: 'game' as const, label: '游戏', icon: Gamepad2 },
-  { key: 'diary' as const, label: '日记', icon: PenLine },
-  { key: 'knowledge' as const, label: '知识', icon: Bookmark },
+  { key: 'diary' as const, label: '日记', icon: NotebookPen },
+  { key: 'knowledge' as const, label: '知识', icon: FileText },
 ]
 
 const categoryMeta = [
-  { key: 'all' as const, label: '全部', icon: Sparkles, tone: 'from-violet-400 to-purple-500' },
-  { key: 'relax' as const, label: '放松', icon: Sparkles, tone: 'from-sky-400 to-blue-500' },
-  { key: 'sleep' as const, label: '睡眠', icon: Music, tone: 'from-indigo-400 to-violet-500' },
-  { key: 'focus' as const, label: '专注', icon: Zap, tone: 'from-amber-400 to-orange-500' },
+  { key: 'all' as const, label: '全部', icon: List },
+  { key: 'relax' as const, label: '放松', icon: AudioLines },
+  { key: 'sleep' as const, label: '睡眠', icon: Moon },
+  { key: 'focus' as const, label: '专注', icon: Target },
 ]
 
 const moodOptions = [
-  { value: 'calmer', label: '更平静', emoji: '🌿' },
-  { value: 'relaxed', label: '放松了', emoji: '☁️' },
-  { value: 'focused', label: '更专注', emoji: '🎯' },
-  { value: 'sleepy', label: '想休息', emoji: '🌙' },
-  { value: 'unchanged', label: '变化不明显', emoji: '·' },
+  { value: 'calmer', label: '更平静', icon: AudioLines },
+  { value: 'relaxed', label: '放松了', icon: Smile },
+  { value: 'focused', label: '更专注', icon: Target },
+  { value: 'sleepy', label: '想休息', icon: Moon },
+  { value: 'unchanged', label: '变化不明显', icon: Meh },
 ]
 
 const positiveTriggers = ['好消息', '与朋友相聚', '顺利完成任务', '感恩时刻', '运动', '社交活动', '阳光/好天气', '音乐', '阅读', '兴趣爱好', '宠物陪伴', '冥想', '健康饮食']
@@ -203,6 +212,8 @@ const negativeTriggers = ['睡眠不足', '工作压力', '家庭琐事', '天�
 const positiveTriggerSet = new Set(positiveTriggers)
 const negativeTriggerSet = new Set(negativeTriggers)
 const moodEntries = Object.entries(moodMeta) as Array<[MoodLevel, (typeof moodMeta)[MoodLevel]]>
+const diaryMoodIcons = { very_good: SmilePlus, good: Smile, neutral: Meh, bad: Frown, very_bad: Annoyed }
+const diaryEntryOn = (date: Date) => diariesByDate.value.get(dateKey(date))?.[0]
 
 const trackContentIds: Record<string, string> = {
   m1: 'dddd4444-4444-4444-4444-444444444444',
@@ -230,15 +241,15 @@ const gameControls = [
 ]
 
 const knowledgeTypes = [
-  { key: 'all' as const, label: '全部', icon: Bookmark, tone: 'from-violet-500 to-fuchsia-500' },
-  { key: 'article' as const, label: '文章', icon: FileText, tone: 'from-sky-500 to-cyan-500' },
-  { key: 'video' as const, label: '视频', icon: Play, tone: 'from-rose-500 to-pink-500' },
+  { key: 'all' as const, label: '全部', icon: List },
+  { key: 'article' as const, label: '文章', icon: FileText },
+  { key: 'video' as const, label: '视频', icon: Play },
 ]
 
 const knowledgeSortTabs = [
-  { key: 'all' as const, label: '推荐', icon: Sparkles, tone: 'from-violet-500 to-fuchsia-500' },
-  { key: 'trending' as const, label: '热门', icon: TrendingUp, tone: 'from-orange-500 to-red-500' },
-  { key: 'latest' as const, label: '最新', icon: Clock3, tone: 'from-green-500 to-teal-500' },
+  { key: 'all' as const, label: '推荐', icon: Bookmark },
+  { key: 'trending' as const, label: '热门', icon: TrendingUp },
+  { key: 'latest' as const, label: '最新', icon: Clock3 },
 ]
 
 const localVideoByTitle: Record<string, string> = {
@@ -662,10 +673,12 @@ const formatTimeAgo = (dateString?: string | null) => {
 const knowledgeTypeLabel = (type: string) => (type === 'video' ? '视频' : '文章')
 
 const openKnowledgeDetail = async (content: HealingContent) => {
+  knowledgeOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   selectedKnowledgeContent.value = normalizeHealingContent(content)
   knowledgeDetailOpen.value = true
   knowledgeShareDialogOpen.value = false
   knowledgeVideoError.value = ''
+  void nextTick(() => knowledgeCloseButton.value?.focus({ preventScroll: true }))
   try {
     await incrementViewCount(content.id)
     healingContents.value = healingContents.value.map((item) =>
@@ -909,6 +922,9 @@ const closeKnowledgeDetail = () => {
   knowledgeShareDialogOpen.value = false
   knowledgeVideoError.value = ''
   selectedKnowledgeContent.value = null
+  const opener = knowledgeOpener
+  knowledgeOpener = null
+  void nextTick(() => opener?.focus({ preventScroll: true }))
 }
 
 const likeKnowledgeContent = async (content: HealingContent) => {
@@ -1207,11 +1223,11 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="activeTab === 'meditation'" class="grid gap-[var(--workspace-gap)] md:grid-cols-2 md:items-start">
+    <div v-if="activeTab === 'meditation'" class="healing-tools grid gap-[var(--workspace-gap)] md:grid-cols-2 md:items-start">
       <BaseCard class="order-2 overflow-hidden">
         <div class="flex items-center gap-3">
           <div class="service-icon">
-            <Music class="h-6 w-6" />
+            <Headphones aria-hidden="true" />
           </div>
           <div>
             <h2 class="text-xl font-bold text-slate-900 dark:text-white">冥想库</h2>
@@ -1232,22 +1248,24 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div class="mt-5 space-y-3">
+        <div class="mt-5 divide-y divide-[var(--workspace-line)]">
           <button
             v-for="item in filteredTracks"
             :key="item.id"
-            class="w-full rounded-[24px] p-4 text-left transition"
-            :class="selectedTrackId === item.id ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-50 text-slate-700 dark:bg-slate-900 dark:text-slate-300'"
+            class="healing-track w-full p-3 text-left"
+            type="button"
+            :aria-pressed="selectedTrackId === item.id"
             @click="selectedTrackId = item.id"
           >
             <div class="flex items-center gap-3">
-              <span class="text-2xl">{{ item.emoji }}</span>
+              <AudioLines aria-hidden="true" />
               <div>
                 <p class="font-semibold">{{ item.title }}</p>
                 <p class="text-xs opacity-70">{{ item.category }} · {{ item.duration }}</p>
               </div>
             </div>
           </button>
+          <p v-if="!filteredTracks.length" class="healing-empty"><Headphones aria-hidden="true" />暂无该分类的冥想曲目</p>
         </div>
       </BaseCard>
 
@@ -1259,21 +1277,11 @@ onBeforeUnmount(() => {
             </span>
             <span class="rounded-full bg-white/10 px-4 py-2 text-xs text-white/70">{{ loopModeMeta.label }}</span>
           </div>
-          <h3 class="mt-3 text-3xl font-bold">{{ selectedTrack.title }}</h3>
+          <h3 class="mt-3 flex items-center gap-2 text-xl font-bold"><AudioLines aria-hidden="true" />{{ selectedTrack.title }}</h3>
           <p class="mt-3 max-w-2xl text-sm leading-7 text-white/75">{{ selectedTrack.description }}</p>
 
           <div v-if="playError" class="mt-4 rounded-[20px] border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
             {{ playError }}
-          </div>
-
-          <div class="mt-6 flex items-center justify-center">
-            <div class="relative flex h-20 w-20 items-center justify-center rounded-full bg-white/10 text-4xl" aria-hidden="true">
-              <span
-                  class="absolute inset-0 rounded-full border border-white/30"
-                :class="isPlaying ? 'animate-ping' : ''"
-              />
-              <span class="relative">{{ selectedTrack.emoji }}</span>
-            </div>
           </div>
 
           <div class="mt-6">
@@ -1359,22 +1367,22 @@ onBeforeUnmount(() => {
 
         <div class="hidden grid-cols-3 gap-3 md:grid">
           <BaseCard class="p-4 text-center shadow-sm">
-            <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
+            <div class="service-icon mx-auto mb-2">
               <Clock3 class="h-5 w-5" />
             </div>
             <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ loadingStats ? '...' : meditationStats.totalMinutes }}</p>
             <p class="text-xs text-slate-500">冥想分钟</p>
           </BaseCard>
           <BaseCard class="p-4 text-center shadow-sm">
-            <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white">
+            <div class="service-icon mx-auto mb-2">
               <Target class="h-5 w-5" />
             </div>
             <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ loadingStats ? '...' : meditationStats.totalSessions }}</p>
             <p class="text-xs text-slate-500">完成次数</p>
           </BaseCard>
           <BaseCard class="p-4 text-center shadow-sm">
-            <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-              <Flame class="h-5 w-5" />
+            <div class="service-icon mx-auto mb-2">
+              <CalendarDays aria-hidden="true" />
             </div>
             <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ Math.min(7, meditationStats.totalSessions) }}</p>
             <p class="text-xs text-slate-500">连续天数</p>
@@ -1384,12 +1392,12 @@ onBeforeUnmount(() => {
         <BaseCard class="hidden p-5 shadow-sm md:block">
           <div class="mb-4 flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+              <div class="service-icon">
                 <Trophy class="h-4 w-4" />
               </div>
               <span class="font-semibold text-slate-900 dark:text-white">本周目标</span>
             </div>
-            <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+            <span class="service-status">
               {{ Math.min(100, Math.round((meditationStats.totalSessions / 7) * 100)) }}%
             </span>
           </div>
@@ -1399,18 +1407,18 @@ onBeforeUnmount(() => {
               <span>目标 7 次</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all" :style="{ width: `${Math.min(100, (meditationStats.totalSessions / 7) * 100)}%` }" />
+              <div class="h-full rounded-full bg-[var(--service-red)]" :style="{ width: `${Math.min(100, (meditationStats.totalSessions / 7) * 100)}%` }" />
             </div>
           </div>
           <div class="mt-4 flex items-center gap-2 text-xs text-slate-500">
-            <Star class="h-3 w-3 fill-current text-amber-500" />
+            <Star class="text-primary" aria-hidden="true" />
             <span>坚持冥想有助于改善睡眠质量和情绪管理</span>
           </div>
         </BaseCard>
 
         <BaseCard class="hidden p-5 shadow-sm md:block">
           <div class="mb-4 flex items-center gap-2">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 text-white">
+            <div class="service-icon">
               <TrendingUp class="h-4 w-4" />
             </div>
             <span class="font-semibold text-slate-900 dark:text-white">为你推荐</span>
@@ -1419,13 +1427,12 @@ onBeforeUnmount(() => {
             <button
               v-for="(track, index) in meditationTracks.slice(0, 2)"
               :key="track.id"
-              class="flex w-full items-center gap-3 rounded-xl bg-slate-100/70 p-3 text-left transition hover:translate-x-1 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800"
+              class="healing-track flex w-full items-center gap-3 border-b border-[var(--workspace-line)] p-3 text-left"
+              :aria-pressed="selectedTrackId === track.id"
               type="button"
               @click="selectedTrackId = track.id"
             >
-              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-2xl" :class="track.cover">
-                {{ track.emoji }}
-              </div>
+              <Headphones aria-hidden="true" />
               <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-medium text-slate-900 dark:text-white">{{ track.title }}</p>
                 <p class="truncate text-xs text-slate-500">{{ track.description }}</p>
@@ -1439,20 +1446,20 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-else-if="activeTab === 'diary'" class="grid gap-[var(--workspace-gap)] lg:grid-cols-2" data-testid="healing-diary-panel">
+    <div v-else-if="activeTab === 'diary'" class="healing-tools grid gap-[var(--workspace-gap)] lg:grid-cols-2" data-testid="healing-diary-panel">
       <div class="space-y-4 lg:sticky lg:top-6 lg:self-start">
-        <BaseCard class="overflow-hidden border-0 shadow-xl">
+        <BaseCard>
           <div class="flex items-center justify-between gap-3">
             <h2 class="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
-              <Sparkles class="h-5 w-5 text-primary" />
+              <CalendarDays class="text-primary" aria-hidden="true" />
               情绪日历
             </h2>
             <div class="flex items-center gap-2">
-              <button class="grid h-8 w-8 place-items-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-900" data-testid="healing-diary-prev-month" type="button" @click="shiftDiaryMonth(-1)">
+              <button class="healing-icon-button" aria-label="上个月" title="上个月" data-testid="healing-diary-prev-month" type="button" @click="shiftDiaryMonth(-1)">
                 <ChevronLeft class="h-4 w-4" />
               </button>
               <span class="min-w-24 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">{{ diaryMonthLabel }}</span>
-              <button class="grid h-8 w-8 place-items-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-900" data-testid="healing-diary-next-month" type="button" @click="shiftDiaryMonth(1)">
+              <button class="healing-icon-button" aria-label="下个月" title="下个月" data-testid="healing-diary-next-month" type="button" @click="shiftDiaryMonth(1)">
                 <ChevronRight class="h-4 w-4" />
               </button>
             </div>
@@ -1465,18 +1472,16 @@ onBeforeUnmount(() => {
             <div v-for="(date, index) in diaryCalendarDays" :key="date ? date.toISOString() : `empty-${index}`" class="aspect-square">
               <button
                 v-if="date"
-                class="relative flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl border text-sm font-semibold transition hover:scale-[1.03]"
-                :class="[
-                  dateKey(date) === dateKey(new Date()) ? 'ring-2 ring-primary ring-offset-2 dark:ring-offset-slate-950' : '',
-                  dateKey(date) === diarySelectedDateKey ? 'border-primary bg-primary/10 text-primary' : 'border-transparent bg-slate-100/70 text-slate-600 dark:bg-slate-900 dark:text-slate-300',
-                  diariesByDate.get(dateKey(date))?.[0] ? moodMeta[diariesByDate.get(dateKey(date))![0]!.mood].tone : '',
-                ]"
+                class="healing-choice flex h-full w-full flex-col items-center justify-center gap-0.5 text-sm font-semibold"
+                :aria-current="dateKey(date) === dateKey(new Date()) ? 'date' : undefined"
+                :aria-pressed="dateKey(date) === diarySelectedDateKey"
+                :aria-label="diaryEntryOn(date) ? `${dateKey(date)} · ${moodMeta[diaryEntryOn(date)!.mood].label}` : dateKey(date)"
                 :data-testid="`healing-diary-day-${dateKey(date)}`"
                 type="button"
                 @click="selectDiaryDate(date)"
               >
                 <span>{{ date.getDate() }}</span>
-                <span v-if="diariesByDate.get(dateKey(date))?.[0]" class="text-lg">{{ moodMeta[diariesByDate.get(dateKey(date))![0]!.mood].emoji }}</span>
+                <component :is="diaryMoodIcons[diaryEntryOn(date)!.mood]" v-if="diaryEntryOn(date)" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -1484,21 +1489,21 @@ onBeforeUnmount(() => {
 
         <div class="hidden grid-cols-3 gap-3 lg:grid">
           <BaseCard class="p-3 text-center">
-            <div class="mx-auto mb-1 grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 text-white">
+            <div class="service-icon mx-auto mb-1">
               <CalendarDays class="h-4 w-4" />
             </div>
             <p class="text-lg font-black text-slate-900 dark:text-white">{{ diaryInsights.latestCount }}</p>
             <p class="text-xs text-slate-400">日记总数</p>
           </BaseCard>
           <BaseCard class="p-3 text-center">
-            <div class="mx-auto mb-1 grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white">
+            <div class="service-icon mx-auto mb-1">
               <PenLine class="h-4 w-4" />
             </div>
             <p class="text-lg font-black text-slate-900 dark:text-white">{{ Math.min(7, diaryInsights.weeklyCount) }}</p>
             <p class="text-xs text-slate-400">本周记录</p>
           </BaseCard>
           <BaseCard class="p-3 text-center">
-            <div class="mx-auto mb-1 grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+            <div class="service-icon mx-auto mb-1">
               <Heart class="h-4 w-4" />
             </div>
             <p class="text-lg font-black text-slate-900 dark:text-white">{{ diaryInsights.positivePercent }}%</p>
@@ -1508,17 +1513,17 @@ onBeforeUnmount(() => {
 
         <BaseCard class="hidden lg:block">
           <div class="mb-4 flex items-center gap-2">
-            <div class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white">
+            <div class="service-icon">
               <TrendingUp class="h-4 w-4" />
             </div>
             <span class="font-bold text-slate-900 dark:text-white">心情趋势</span>
           </div>
           <div class="space-y-3">
             <div v-for="item in diaryMoodTrend" :key="item.key" class="flex items-center gap-3">
-              <span class="w-6 text-lg">{{ item.emoji }}</span>
+              <component :is="diaryMoodIcons[item.key]" class="text-primary" aria-hidden="true" />
               <span class="w-10 text-xs text-slate-500">{{ item.label }}</span>
               <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-900">
-                <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500" :style="{ width: item.width }" />
+                <div class="h-full rounded-full bg-[var(--service-red)]" :style="{ width: item.width }" />
               </div>
               <span class="w-6 text-right text-xs font-semibold">{{ item.count }}</span>
             </div>
@@ -1527,7 +1532,7 @@ onBeforeUnmount(() => {
 
         <BaseCard class="hidden lg:block">
           <div class="mb-4 flex items-center gap-2">
-            <div class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-sky-500 to-cyan-600 text-white">
+            <div class="service-icon">
               <Target class="h-4 w-4" />
             </div>
             <span class="font-bold text-slate-900 dark:text-white">常用标签</span>
@@ -1546,8 +1551,8 @@ onBeforeUnmount(() => {
 
         <BaseCard class="hidden lg:block">
           <div class="flex items-start gap-3">
-            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-              <Smile class="h-5 w-5" />
+            <div class="service-icon">
+              <FileText aria-hidden="true" />
             </div>
             <div>
               <p class="font-semibold text-slate-900 dark:text-white">每日小贴士</p>
@@ -1557,10 +1562,10 @@ onBeforeUnmount(() => {
         </BaseCard>
       </div>
 
-      <BaseCard class="overflow-hidden border-0 shadow-xl">
+      <BaseCard>
         <div class="flex items-center justify-between gap-3">
           <h2 class="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
-            <PenLine class="h-5 w-5 text-primary" />
+            <NotebookPen class="text-primary" aria-hidden="true" />
             {{ selectedDateDiary ? '编辑日记' : '写日记' }} - {{ diarySelectedDateLabel }}
           </h2>
           <button class="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900" data-testid="healing-diary-reset" type="button" @click="resetDiaryForm">
@@ -1576,13 +1581,13 @@ onBeforeUnmount(() => {
               <button
                 v-for="[key, meta] in moodEntries"
                 :key="key"
-                class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 transition hover:scale-[1.03]"
-                :class="diaryMood === key ? `${meta.tone} border-primary/40 shadow-sm` : 'border-slate-100 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-900'"
+                class="healing-choice flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2"
+                :aria-pressed="diaryMood === key"
                 :data-testid="`healing-diary-mood-${key}`"
                 type="button"
                 @click="diaryMood = key"
               >
-                <span class="text-2xl">{{ meta.emoji }}</span>
+                <component :is="diaryMoodIcons[key]" aria-hidden="true" />
                 <span class="text-xs font-semibold">{{ meta.label }}</span>
               </button>
             </div>
@@ -1596,8 +1601,8 @@ onBeforeUnmount(() => {
                 <button
                   v-for="trigger in positiveTriggers"
                   :key="trigger"
-                  class="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition"
-                  :class="diaryTriggers.includes(trigger) ? 'border-emerald-300 bg-emerald-100 text-emerald-700' : 'border-slate-200 text-slate-500 dark:border-slate-800'"
+                  class="healing-choice inline-flex min-h-9 items-center gap-1 px-2 text-xs font-semibold"
+                  :aria-pressed="diaryTriggers.includes(trigger)"
                   type="button"
                   @click="toggleDiaryTrigger(trigger)"
                 >
@@ -1615,8 +1620,8 @@ onBeforeUnmount(() => {
                 </button>
               </div>
               <div class="flex gap-2">
-                <input v-model="diaryNewPositiveTag" class="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none dark:border-slate-800 dark:bg-slate-950" data-testid="healing-diary-positive-input" placeholder="添加自定义标签..." @keydown.enter.prevent="addDiaryTrigger('positive')" />
-                <button class="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 dark:border-slate-800" data-testid="healing-diary-positive-add" type="button" @click="addDiaryTrigger('positive')">
+                <input v-model="diaryNewPositiveTag" class="healing-field min-w-0 flex-1 px-3 text-sm" data-testid="healing-diary-positive-input" aria-label="自定义积极因素" placeholder="添加自定义标签..." @keydown.enter.prevent="addDiaryTrigger('positive')" />
+                <button class="healing-choice healing-icon-button shrink-0" data-testid="healing-diary-positive-add" aria-label="添加积极因素" title="添加积极因素" type="button" @click="addDiaryTrigger('positive')">
                   <Plus class="h-4 w-4" />
                 </button>
               </div>
@@ -1628,8 +1633,8 @@ onBeforeUnmount(() => {
                 <button
                   v-for="trigger in negativeTriggers"
                   :key="trigger"
-                  class="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition"
-                  :class="diaryTriggers.includes(trigger) ? 'border-rose-300 bg-rose-100 text-rose-700' : 'border-slate-200 text-slate-500 dark:border-slate-800'"
+                  class="healing-choice inline-flex min-h-9 items-center gap-1 px-2 text-xs font-semibold"
+                  :aria-pressed="diaryTriggers.includes(trigger)"
                   type="button"
                   @click="toggleDiaryTrigger(trigger)"
                 >
@@ -1647,8 +1652,8 @@ onBeforeUnmount(() => {
                 </button>
               </div>
               <div class="flex gap-2">
-                <input v-model="diaryNewNegativeTag" class="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none dark:border-slate-800 dark:bg-slate-950" data-testid="healing-diary-negative-input" placeholder="添加自定义标签..." @keydown.enter.prevent="addDiaryTrigger('negative')" />
-                <button class="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 dark:border-slate-800" data-testid="healing-diary-negative-add" type="button" @click="addDiaryTrigger('negative')">
+                <input v-model="diaryNewNegativeTag" class="healing-field min-w-0 flex-1 px-3 text-sm" data-testid="healing-diary-negative-input" aria-label="自定义消极因素" placeholder="添加自定义标签..." @keydown.enter.prevent="addDiaryTrigger('negative')" />
+                <button class="healing-choice healing-icon-button shrink-0" data-testid="healing-diary-negative-add" aria-label="添加消极因素" title="添加消极因素" type="button" @click="addDiaryTrigger('negative')">
                   <Plus class="h-4 w-4" />
                 </button>
               </div>
@@ -1660,18 +1665,21 @@ onBeforeUnmount(() => {
             <div class="relative">
               <textarea
                 v-model="diaryContent"
-                class="min-h-36 w-full resize-none rounded-2xl border border-slate-200 bg-white p-4 pr-24 text-sm leading-6 outline-none transition focus:border-primary/50 dark:border-slate-800 dark:bg-slate-950"
+                class="healing-field min-h-36 w-full resize-y p-4 pb-14 text-sm leading-6"
+                aria-label="详细记录"
                 data-testid="healing-diary-content"
                 placeholder="记录下今天的想法和感受..."
               />
               <div class="absolute bottom-3 right-3 flex gap-2">
                 <input ref="diaryFileInput" class="hidden" data-testid="healing-diary-image-input" type="file" accept="image/*" multiple @change="handleDiaryImageUpload" />
-                <button class="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900" data-testid="healing-diary-image-trigger" type="button" @click="diaryFileInput?.click()">
+                <button class="healing-icon-button" aria-label="添加图片" title="添加图片" data-testid="healing-diary-image-trigger" type="button" @click="diaryFileInput?.click()">
                   <ImagePlus class="h-4 w-4" />
                 </button>
                 <button
-                  class="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-900"
-                  :class="diaryRecording ? 'bg-rose-100 text-rose-600' : ''"
+                  class="healing-icon-button disabled:opacity-50"
+                  :aria-pressed="diaryRecording"
+                  :aria-label="diaryRecording ? '停止录音' : '语音输入'"
+                  :title="diaryRecording ? '停止录音' : '语音输入'"
                   :disabled="diaryRecognizing"
                   data-testid="healing-diary-voice-trigger"
                   type="button"
@@ -1699,7 +1707,7 @@ onBeforeUnmount(() => {
               清空
             </button>
             <button
-              class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 px-4 py-3 text-sm font-bold text-white shadow-lg disabled:opacity-60"
+              class="service-button flex-1"
               :disabled="diarySaving"
               data-testid="healing-diary-save"
               type="button"
@@ -1714,25 +1722,25 @@ onBeforeUnmount(() => {
       </BaseCard>
     </div>
 
-    <div v-else-if="activeTab === 'knowledge'" class="workspace-stack">
-      <BaseCard class="overflow-hidden border-0 shadow-xl">
-        <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-green-500/15" />
-        <div class="relative space-y-4">
+    <div v-else-if="activeTab === 'knowledge'" class="workspace-stack healing-tools">
+      <div class="knowledge-filters">
+        <div class="space-y-4">
           <div class="relative">
-            <Search class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
             <input
               v-model="knowledgeSearchQuery"
-              class="h-14 w-full rounded-2xl border border-slate-200 bg-white/60 pl-12 pr-4 text-base outline-none transition focus:border-violet-300 dark:border-slate-800 dark:bg-slate-900/70"
+              class="healing-field h-12 w-full pl-11 pr-4 text-base"
               data-testid="healing-knowledge-search"
+              aria-label="搜索知识内容"
               placeholder="搜索内容..."
             />
           </div>
-          <div class="flex gap-2 overflow-x-auto pb-2">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="内容类型">
             <button
               v-for="item in knowledgeTypes"
               :key="item.key"
-              class="inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition"
-              :class="knowledgeSelectedType === item.key ? `bg-gradient-to-r ${item.tone} text-white shadow-lg` : 'bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-300'"
+              class="healing-choice inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold"
+              :aria-pressed="knowledgeSelectedType === item.key"
               :data-testid="`healing-knowledge-type-${item.key}`"
               type="button"
               @click="knowledgeSelectedType = item.key"
@@ -1742,14 +1750,14 @@ onBeforeUnmount(() => {
             </button>
           </div>
         </div>
-      </BaseCard>
+      </div>
 
-      <div class="flex gap-3">
+      <div class="service-tabs flex-wrap" role="group" aria-label="内容排序">
         <button
           v-for="item in knowledgeSortTabs"
           :key="item.key"
-          class="inline-flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-4 text-sm font-semibold transition"
-          :class="knowledgeSortTab === item.key ? `bg-gradient-to-r ${item.tone} text-white shadow-lg` : 'bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-300'"
+          class="service-tab"
+          :aria-pressed="knowledgeSortTab === item.key"
           :data-testid="`healing-knowledge-sort-${item.key}`"
           type="button"
           @click="knowledgeSortTab = item.key"
@@ -1759,74 +1767,71 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div v-if="filteredKnowledgeContents.length === 0" class="rounded-[28px] border border-slate-100 bg-white p-12 text-center text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-        <Search class="mx-auto h-10 w-10 opacity-50" />
-        <p class="mt-4">没有找到相关内容</p>
-        <p class="mt-2 text-sm">试试其他关键词或筛选条件</p>
+      <div v-if="filteredKnowledgeContents.length === 0" class="healing-empty" role="status">
+        <Search aria-hidden="true" />没有找到相关内容
       </div>
 
       <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2" data-testid="healing-knowledge-list">
         <article
           v-for="item in filteredKnowledgeContents"
           :key="item.id"
-          class="flex cursor-pointer flex-col overflow-hidden rounded-[28px] border border-slate-100 bg-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          class="knowledge-card service-card flex cursor-pointer flex-col overflow-hidden"
           data-testid="healing-knowledge-item"
+          :data-content-type="item.content_type"
           @click="openKnowledgeDetail(item)"
         >
-          <div v-if="item.content_type === 'video'" class="relative aspect-video overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-            <img v-if="knowledgeThumbnail(item)" :src="knowledgeThumbnail(item)" :alt="item.title" class="absolute inset-0 h-full w-full object-cover" data-testid="healing-knowledge-video-cover" />
-            <div class="absolute inset-0 bg-black/30" />
+          <div v-if="item.content_type === 'video'" class="pointer-events-none relative aspect-video overflow-hidden bg-[var(--workspace-warm)]" aria-hidden="true">
+            <img v-if="knowledgeThumbnail(item)" :src="knowledgeThumbnail(item)" alt="" class="absolute inset-0 h-full w-full object-cover" data-testid="healing-knowledge-video-cover" />
             <div v-if="videoThumbnailLoading[item.id] && !knowledgeThumbnail(item)" class="absolute inset-0 flex items-center justify-center">
               <span class="h-8 w-8 animate-spin rounded-full border-4 border-white/30 border-t-white" />
             </div>
             <div class="absolute inset-0 flex items-center justify-center">
-              <div class="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 shadow-2xl shadow-rose-500/40">
-                <Play class="ml-1 h-8 w-8 fill-white text-white" />
-              </div>
+              <span class="service-icon"><Play /></span>
             </div>
           </div>
 
           <div class="flex flex-1 flex-col p-5">
-            <div v-if="item.content_type === 'article'" class="mb-4 flex items-start justify-between gap-3">
-              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 shadow-lg">
-                <FileText class="h-7 w-7 text-white" />
-              </div>
-              <span v-if="(item.view_count || 0) > 1000" class="rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-3 py-1 text-xs font-semibold text-white">
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                <span class="service-icon"><component :is="item.content_type === 'video' ? Play : FileText" aria-hidden="true" /></span>
+                {{ knowledgeTypeLabel(item.content_type) }}
+              </span>
+              <span v-if="item.content_type === 'article' && (item.view_count || 0) > 1000" class="service-status">
                 热门
               </span>
             </div>
 
-            <h3 class="line-clamp-2 text-lg font-bold text-slate-900 dark:text-white">{{ item.title }}</h3>
-            <p class="mt-3 line-clamp-4 min-h-20 flex-1 text-sm leading-6 text-slate-500">{{ item.description }}</p>
+            <h3 class="text-base font-bold"><button class="knowledge-title text-left" type="button" @click.stop="openKnowledgeDetail(item)">{{ item.title }}</button></h3>
+            <p class="service-muted mt-2 line-clamp-4 flex-1 text-sm leading-6">{{ item.description }}</p>
 
-            <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+            <div class="service-muted mt-4 flex flex-wrap items-center gap-3 text-xs">
               <span v-if="item.author" class="inline-flex items-center gap-1">{{ item.author }}</span>
               <span class="inline-flex items-center gap-1"><Eye class="h-3 w-3" />{{ formatKnowledgeCount(item.view_count) }}</span>
               <span v-if="item.duration" class="inline-flex items-center gap-1"><Clock3 class="h-3 w-3" />{{ Math.floor((item.duration || 0) / 60) }}分钟</span>
-              <span class="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-800">{{ knowledgeTypeLabel(item.content_type) }}</span>
             </div>
 
-            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div class="mt-3 flex items-center justify-between border-t border-[var(--workspace-line)] pt-2">
               <div class="flex items-center gap-3">
-                <button class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-pink-500" data-testid="healing-knowledge-like" type="button" @click.stop="likeKnowledgeContent(item)">
+                <button class="healing-action inline-flex items-center gap-1 text-xs font-semibold" data-testid="healing-knowledge-like" type="button" @click.stop="likeKnowledgeContent(item)">
                   <Heart class="h-4 w-4" />
                   {{ item.like_count || 0 }}
                 </button>
-                <span class="inline-flex items-center gap-1 text-xs text-slate-400">
-                  <Play class="h-4 w-4" />
+                <span class="service-muted inline-flex items-center gap-1 text-xs">
+                  <component :is="item.content_type === 'video' ? Play : FileText" aria-hidden="true" />
                   {{ item.content_type === 'article' ? '阅读' : '观看' }}
                 </span>
               </div>
               <button
-                class="inline-flex h-9 w-9 items-center justify-center rounded-full transition"
+                class="healing-icon-button"
                 :aria-label="favoriteContentIds.has(item.id) ? '取消收藏' : '收藏'"
-                :class="favoriteContentIds.has(item.id) ? 'bg-amber-50 text-amber-500' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'"
+                :aria-pressed="favoriteContentIds.has(item.id)"
+                :title="favoriteContentIds.has(item.id) ? '取消收藏' : '收藏'"
                 :disabled="favoriteSavingId === item.id"
                 data-testid="healing-knowledge-favorite"
                 type="button"
                 @click.stop="toggleKnowledgeFavorite(item.id)"
               >
-                <Bookmark class="h-4 w-4" :class="favoriteContentIds.has(item.id) ? 'fill-current' : ''" />
+                <Bookmark aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -1834,11 +1839,6 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-if="filteredKnowledgeContents.length > 0" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-        <div class="mb-2 flex items-center justify-center gap-2">
-          <Sparkles class="h-4 w-4 text-primary" />
-          <span>持续学习,不断成长</span>
-          <Sparkles class="h-4 w-4 text-primary" />
-        </div>
         <p class="text-xs">已加载 {{ filteredKnowledgeContents.length }} 条内容</p>
       </div>
     </div>
@@ -1949,17 +1949,19 @@ onBeforeUnmount(() => {
 
     <div
       v-if="knowledgeDetailOpen && selectedKnowledgeContent"
-      class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm sm:items-center"
+      class="healing-tools fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-4 sm:items-center"
       data-testid="healing-knowledge-detail"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="knowledge-detail-title"
+      @keydown.esc.stop="closeKnowledgeDetail"
     >
-      <div class="max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-[24px] bg-white shadow-2xl dark:bg-slate-950">
-        <div class="sticky top-0 z-10 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-6 text-white">
+      <div class="service-card flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden">
+        <div class="border-b border-[var(--service-gold)] bg-[var(--workspace-warm)] p-4 sm:p-5">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0 flex-1">
-              <h3 class="mb-2 text-2xl font-bold leading-tight text-white">{{ selectedKnowledgeContent.title }}</h3>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80">
+              <h3 id="knowledge-detail-title" class="mb-2 break-words text-xl font-bold leading-tight text-primary">{{ selectedKnowledgeContent.title }}</h3>
+              <div class="service-muted flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <span v-if="selectedKnowledgeContent.author" class="inline-flex items-center gap-1">
                   <Award class="h-4 w-4" />
                   {{ selectedKnowledgeContent.author }}
@@ -1974,13 +1976,13 @@ onBeforeUnmount(() => {
                 </span>
               </div>
             </div>
-            <button class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/20 hover:text-white" type="button" @click="closeKnowledgeDetail">
+            <button ref="knowledgeCloseButton" class="healing-icon-button shrink-0" type="button" aria-label="关闭知识详情" title="关闭知识详情" @click="closeKnowledgeDetail">
               <X class="h-5 w-5" />
             </button>
           </div>
         </div>
 
-        <div class="max-h-[calc(90vh-144px)] overflow-y-auto px-6 py-4">
+        <div class="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
           <div class="space-y-6">
             <div v-if="selectedKnowledgeContent.content_type === 'video' && selectedKnowledgeContent.content_url" class="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
               <video
@@ -1998,36 +2000,34 @@ onBeforeUnmount(() => {
                 {{ knowledgeVideoError }}
               </div>
             </div>
-            <div v-if="selectedKnowledgeContent.content_type === 'article'" class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-2 rounded-full bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white">
-                <FileText class="h-3.5 w-3.5" />
-                文章
-              </span>
-            </div>
+            <span class="service-status gap-2">
+              <component :is="selectedKnowledgeContent.content_type === 'video' ? Play : FileText" aria-hidden="true" />
+              {{ knowledgeTypeLabel(selectedKnowledgeContent.content_type) }}
+            </span>
 
             <div class="whitespace-pre-wrap text-base leading-relaxed text-slate-800 dark:text-slate-100 md:text-lg">
               {{ selectedKnowledgeArticleText }}
             </div>
 
-            <div class="flex items-center gap-4 border-y border-slate-100 py-4 dark:border-slate-800">
-              <button class="inline-flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium text-slate-500 transition hover:scale-110 hover:text-pink-500 dark:text-slate-400" type="button" @click="likeKnowledgeContent(selectedKnowledgeContent)">
+            <div class="flex flex-wrap items-center gap-2 border-y border-[var(--workspace-line)] py-2">
+              <button class="healing-action" aria-label="点赞" type="button" @click="likeKnowledgeContent(selectedKnowledgeContent)">
                 <ThumbsUp class="h-5 w-5" />
                 {{ selectedKnowledgeContent.like_count || 0 }}
               </button>
-              <button class="inline-flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium text-slate-500 transition hover:scale-110 hover:text-blue-500 dark:text-slate-400" type="button">
+              <span class="service-muted inline-flex items-center gap-2 p-2 text-sm" aria-label="0 条评论">
                 <MessageCircle class="h-5 w-5" />
                 0
-              </button>
+              </span>
               <button
-                class="inline-flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium transition hover:scale-110"
-                :class="favoriteContentIds.has(selectedKnowledgeContent.id) ? 'text-amber-500 hover:text-amber-600' : 'text-slate-500 hover:text-amber-500 dark:text-slate-400'"
+                class="healing-action"
+                :aria-pressed="favoriteContentIds.has(selectedKnowledgeContent.id)"
                 type="button"
                 @click="toggleKnowledgeFavorite(selectedKnowledgeContent.id)"
               >
-                <Bookmark class="h-5 w-5" :class="favoriteContentIds.has(selectedKnowledgeContent.id) ? 'fill-current' : ''" />
+                <Bookmark aria-hidden="true" />
                 收藏
               </button>
-              <button class="ml-auto inline-flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium text-slate-500 transition hover:scale-110 hover:text-green-500 dark:text-slate-400" type="button" @click="knowledgeShareDialogOpen = true">
+              <button class="healing-action ml-auto" type="button" @click="knowledgeShareDialogOpen = true">
                 <Share2 class="h-5 w-5" />
                 分享
               </button>
@@ -2050,11 +2050,11 @@ onBeforeUnmount(() => {
 
     <div
       v-if="knowledgeShareDialogOpen && selectedKnowledgeContent"
-      class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm"
+      class="healing-tools fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 px-4 py-6"
       role="dialog"
       aria-modal="true"
     >
-      <div class="w-full max-w-md rounded-[20px] bg-white p-6 shadow-2xl dark:bg-slate-950">
+      <div class="service-card w-full max-w-md p-5">
         <div class="flex items-start justify-between gap-4">
           <div>
             <h3 class="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-white">
@@ -2063,33 +2063,33 @@ onBeforeUnmount(() => {
             </h3>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">选择一种分享方式</p>
           </div>
-          <button class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-900" type="button" @click="knowledgeShareDialogOpen = false">
+          <button class="healing-icon-button" type="button" aria-label="关闭分享" title="关闭分享" @click="knowledgeShareDialogOpen = false">
             <X class="h-4 w-4" />
           </button>
         </div>
 
         <div class="space-y-3 py-4">
-          <button class="flex h-14 w-full items-center rounded-[16px] border border-blue-200 bg-gradient-to-r from-blue-50 to-cyan-50 px-3 text-left text-blue-700 transition hover:scale-[1.02] hover:from-blue-100 hover:to-cyan-100 dark:border-blue-800 dark:from-blue-950/30 dark:to-cyan-950/30 dark:text-blue-300" type="button" @click="copyKnowledgeLink">
-            <span class="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-blue-500">
-              <Copy class="h-5 w-5 text-white" />
+          <button class="healing-choice flex min-h-14 w-full items-center gap-3 px-3 text-left" type="button" @click="copyKnowledgeLink">
+            <span class="service-icon">
+              <Copy aria-hidden="true" />
             </span>
             <span class="flex-1">
               <span class="block font-semibold">复制链接</span>
               <span class="block text-xs opacity-70">将链接分享给好友</span>
             </span>
           </button>
-          <button class="flex h-14 w-full items-center rounded-[16px] border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 px-3 text-left text-green-700 transition hover:scale-[1.02] hover:from-green-100 hover:to-emerald-100 dark:border-green-800 dark:from-green-950/30 dark:to-emerald-950/30 dark:text-green-300" type="button" @click="showToast('请在微信中打开此页面进行分享', 'info'); knowledgeShareDialogOpen = false">
-            <span class="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-green-500">
-              <MessageCircle class="h-5 w-5 text-white" />
+          <button class="healing-choice flex min-h-14 w-full items-center gap-3 px-3 text-left" type="button" @click="showToast('请在微信中打开此页面进行分享', 'info'); knowledgeShareDialogOpen = false">
+            <span class="service-icon">
+              <MessageCircle aria-hidden="true" />
             </span>
             <span class="flex-1">
               <span class="block font-semibold">微信好友</span>
               <span class="block text-xs opacity-70">分享到微信好友或群</span>
             </span>
           </button>
-          <button class="flex h-14 w-full items-center rounded-[16px] border border-purple-200 bg-gradient-to-r from-purple-50 to-pink-50 px-3 text-left text-purple-700 transition hover:scale-[1.02] hover:from-purple-100 hover:to-pink-100 dark:border-purple-800 dark:from-purple-950/30 dark:to-pink-950/30 dark:text-purple-300" type="button" @click="showToast('海报生成功能开发中...', 'info'); knowledgeShareDialogOpen = false">
-            <span class="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500">
-              <Link2 class="h-5 w-5 text-white" />
+          <button class="healing-choice flex min-h-14 w-full items-center gap-3 px-3 text-left" type="button" @click="showToast('海报生成功能开发中...', 'info'); knowledgeShareDialogOpen = false">
+            <span class="service-icon">
+              <Link2 aria-hidden="true" />
             </span>
             <span class="flex-1">
               <span class="block font-semibold">生成海报</span>
@@ -2102,22 +2102,24 @@ onBeforeUnmount(() => {
 
     <div
       v-if="moodDialogOpen && completedSession"
-      class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm sm:items-center"
+      class="healing-tools fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-4 sm:items-center"
       data-testid="healing-mood-dialog"
       role="dialog"
       aria-modal="true"
     >
-      <div class="w-full max-w-xl rounded-[28px] bg-white p-5 shadow-2xl dark:bg-slate-950">
+      <div class="service-card max-h-full w-full max-w-xl overflow-y-auto p-5">
         <div class="flex items-start justify-between gap-4">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500">冥想练习完成</p>
+            <p class="text-xs font-semibold text-primary">冥想练习完成</p>
             <h3 class="mt-2 text-xl font-black text-slate-900 dark:text-white">记录本次冥想感受</h3>
             <p class="mt-2 text-sm text-slate-500">
               {{ completedSession.title }} · {{ formatTime(completedSession.duration) }}
             </p>
           </div>
           <button
-            class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-300"
+            class="healing-icon-button shrink-0"
+            aria-label="关闭冥想记录"
+            title="关闭冥想记录"
             type="button"
             @click="closeCompletionDialog"
           >
@@ -2129,18 +2131,14 @@ onBeforeUnmount(() => {
           <button
             v-for="item in moodOptions"
             :key="item.value"
-            class="rounded-[18px] border px-3 py-3 text-sm font-semibold transition"
-            :class="
-              moodAfter === item.value
-                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200'
-                : 'border-slate-100 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-            "
+            class="healing-choice flex flex-col items-center justify-center gap-1 px-2 py-3 text-sm font-semibold"
+            :aria-pressed="moodAfter === item.value"
             :data-testid="`healing-mood-${item.value}`"
             type="button"
             @click="moodAfter = item.value"
           >
-            <span class="block text-xl">{{ item.emoji }}</span>
-            <span class="mt-1 block">{{ item.label }}</span>
+            <component :is="item.icon" aria-hidden="true" />
+            {{ item.label }}
           </button>
         </div>
 
@@ -2177,3 +2175,25 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.healing-tools :deep(.lucide) { width: 16px; height: 16px; stroke-width: 1.7; vertical-align: middle; }
+.healing-tools :deep(.service-icon) { width: 32px; height: 32px; flex: 0 0 32px; }
+.healing-tools :deep([data-testid='healing-toggle-play'] .lucide) { width: 20px; height: 20px; }
+.healing-field { border: 1px solid var(--service-border); background: var(--service-panel); color: var(--service-ink); }
+.healing-field::placeholder { color: var(--service-muted); }
+.healing-choice { border: 1px solid var(--service-border); background: var(--service-panel); color: var(--service-muted); }
+.healing-track:hover, .healing-choice:hover, .healing-icon-button:hover, .healing-action:hover { background: var(--workspace-warm); color: var(--service-deep); }
+.healing-choice[aria-current='date'] { border-color: var(--service-gold); }
+.healing-choice[aria-pressed='true'] { border-color: var(--service-red); background: var(--service-red); color: white; }
+.healing-track[aria-pressed='true'], .healing-icon-button[aria-pressed='true'], .healing-action[aria-pressed='true'] { background: var(--service-tint); color: var(--service-deep); }
+.healing-track[aria-pressed='true'] { box-shadow: inset 3px 0 var(--service-red); }
+.healing-icon-button { display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--service-muted); }
+.healing-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; color: var(--service-muted); font-size: 14px; }
+.healing-empty { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 12px; border-block: 1px solid var(--workspace-line); color: var(--service-muted); font-size: 14px; }
+.healing-empty svg, .healing-track svg { color: var(--service-red); }
+.knowledge-filters { padding: 12px 0 16px; border-bottom: 1px solid var(--workspace-line); }
+.knowledge-card:hover { border-color: var(--service-gold); }
+.knowledge-title:hover { color: var(--service-red); text-decoration: underline; }
+.knowledge-title { margin: -4px; padding: 4px; overflow-wrap: anywhere; }
+</style>
