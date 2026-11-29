@@ -3,7 +3,6 @@ import {
   Award,
   Bell,
   Check,
-  ChevronLeft,
   Clock,
   MapPin,
   MessageCircle,
@@ -156,13 +155,7 @@ onBeforeUnmount(() => {
       {{ toastMessage }}
     </div>
     <div class="sticky top-0 z-30 border-b border-slate-100 bg-white/85 px-4 pb-6 pt-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/85">
-      <div class="mx-auto flex max-w-3xl items-center justify-between">
-        <div class="flex items-center gap-3">
-          <button class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200" @click="router.back()">
-            <ChevronLeft class="h-5 w-5" />
-          </button>
-          <h1 class="text-lg font-black text-slate-900 dark:text-white">对接管理员</h1>
-        </div>
+      <div class="mx-auto flex max-w-3xl items-center justify-end">
         <button class="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800" @click="showToast('目前暂无新的管理员动态', 'info')">
           <Bell class="h-5 w-5" />
         </button>

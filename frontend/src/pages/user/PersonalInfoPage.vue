@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { Calendar, ChevronLeft, Mail, MessageSquare, Phone, Ruler, Save, Scale, User } from 'lucide-vue-next'
+import { Calendar, Mail, MessageSquare, Phone, Ruler, Save, Scale, User } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAppState } from '@/composables/useAppState'
 import { useAuthSession } from '@/composables/useAuthSession'
 import { updateProfile } from '@/db/api'
 
-const router = useRouter()
 const { state, refreshCurrentAccountProfile } = useAppState()
 const { state: authState } = useAuthSession()
 const loading = ref(false)
@@ -153,13 +151,6 @@ onBeforeUnmount(() => {
     >
       {{ toastMessage }}
     </div>
-    <div class="sticky top-0 z-10 flex items-center gap-4 bg-white px-4 py-4 shadow-sm dark:bg-slate-800">
-      <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-700" @click="router.back()">
-        <ChevronLeft class="h-6 w-6" />
-      </button>
-      <h1 class="text-xl font-bold text-slate-900 dark:text-white">基本信息管理</h1>
-    </div>
-
     <main class="mx-auto max-w-2xl space-y-6 p-4">
       <section class="rounded-2xl bg-white p-5 shadow-md dark:bg-slate-800">
         <h2 class="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">

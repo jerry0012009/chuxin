@@ -2,7 +2,6 @@
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
   Bluetooth,
   Brain,
   CheckCircle,
@@ -20,7 +19,6 @@ import {
   Zap,
 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthSession } from '@/composables/useAuthSession'
 import { getWearableDataByDateRange, upsertWearableData } from '@/db/api'
 import type { BandConnectionStatus, SmartBandDevice, TimeRange, WearableData } from '@/types'
@@ -35,7 +33,6 @@ interface HealthInsight {
   recommendations: string[]
 }
 
-const router = useRouter()
 const { state: authState, ensureInitialized } = useAuthSession()
 
 const activeTab = ref<'overview' | 'charts' | 'ai'>('overview')
@@ -494,7 +491,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f5f5] pb-24 dark:bg-slate-950">
+  <div class="bg-background pb-12">
     <div
       v-if="toastMessage"
       class="fixed left-1/2 top-5 z-[80] w-[calc(100%-32px)] max-w-sm -translate-x-1/2 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl backdrop-blur"
@@ -508,11 +505,7 @@ onBeforeUnmount(() => {
       <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-700" />
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(34,211,238,0.35),transparent_34%),radial-gradient(circle_at_15%_80%,rgba(99,102,241,0.38),transparent_30%)]" />
       <div class="relative z-10 mx-auto max-w-md">
-        <div class="mb-6 flex items-center justify-between">
-          <button class="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/20" @click="router.push('/profile')">
-            <ArrowLeft class="h-5 w-5" />
-          </button>
-          <h1 class="text-lg font-bold">手环数据</h1>
+        <div class="mb-6 flex items-center justify-end">
           <button class="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/20 disabled:opacity-60" :disabled="loading" @click="loadWearableData">
             <RefreshCw class="h-5 w-5" :class="loading ? 'animate-spin' : ''" />
           </button>
@@ -594,7 +587,7 @@ onBeforeUnmount(() => {
                 <p class="mt-2 text-xs text-white/70">您的状态很棒，继续保持！</p>
               </div>
               <div class="relative h-24 w-24">
-                <svg class="h-24 w-24 -rotate-90">
+                <svg class="h-24 w-24 -rotate-90" role="img" :aria-label="`今日健康评分：${healthScore} 分，满分 100 分`">
                   <circle cx="48" cy="48" r="40" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none" />
                   <circle cx="48" cy="48" r="40" stroke="white" stroke-width="8" fill="none" :stroke-dasharray="`${2 * Math.PI * 40 * (healthScore / 100)} ${2 * Math.PI * 40 * (1 - healthScore / 100)}`" stroke-linecap="round" />
                 </svg>
@@ -640,7 +633,7 @@ onBeforeUnmount(() => {
             <component :is="row.icon" class="h-4 w-4" />
             {{ row.title }}
           </h3>
-          <div class="mt-4 flex h-32 items-end gap-1">
+          <div class="mt-4 flex h-32 items-end gap-1" role="img" :aria-label="`${row.title}：${row.values.length ? row.values.map((value, index) => `${filteredTrendData[index]?.record_date ?? `第 ${index + 1} 条`} ${value} ${row.unit}`).join('；') : '暂无数据'}`">
             <div v-for="(value, index) in row.values" :key="index" class="flex flex-1 flex-col items-center gap-1">
               <div class="w-full rounded-t" :class="row.color" :style="{ height: `${Math.max(8, Math.min(100, (Number(value) / row.max) * 100))}%` }" />
             </div>
@@ -652,7 +645,7 @@ onBeforeUnmount(() => {
             <Moon class="h-4 w-4 text-indigo-500" />
             睡眠阶段分布
           </h3>
-          <div class="mt-4 flex h-8 overflow-hidden rounded-full">
+          <div class="mt-4 flex h-8 overflow-hidden rounded-full" role="img" :aria-label="`睡眠阶段示意：${sleepStageData.map(stage => `${stage.name} ${stage.value}%`).join('；')}`">
             <div v-for="stage in sleepStageData" :key="stage.name" :class="stage.color" :style="{ width: `${stage.value}%` }" />
           </div>
           <div class="mt-3 flex justify-center gap-3">

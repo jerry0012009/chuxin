@@ -2,7 +2,6 @@
 import {
   Book,
   Camera,
-  ChevronLeft,
   ChevronRight,
   Eye,
   Fingerprint,
@@ -11,9 +10,7 @@ import {
   Shield,
 } from 'lucide-vue-next'
 import { onBeforeUnmount, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
 const statusMessage = ref('')
 let statusTimer: number | null = null
 
@@ -64,13 +61,6 @@ const permissionItems: Array<{
     >
       {{ statusMessage }}
     </div>
-    <div class="sticky top-0 z-10 flex items-center gap-4 bg-white px-4 py-4 shadow-sm dark:bg-slate-800">
-      <button class="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-700" @click="router.back()">
-        <ChevronLeft class="h-6 w-6" />
-      </button>
-      <h1 class="text-xl font-bold text-slate-900 dark:text-white">隐私与安全</h1>
-    </div>
-
     <main class="mx-auto max-w-2xl space-y-4 p-4">
       <section class="space-y-2">
         <h2 class="px-1 text-sm font-semibold text-slate-500">账号安全</h2>

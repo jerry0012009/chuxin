@@ -87,7 +87,7 @@ describe('RecordPage', () => {
     await flushPromises()
 
     expect(appStateMock.loadEmotionRecords).toHaveBeenCalled()
-    expect(wrapper.text()).toContain('情绪日记')
+    expect(wrapper.find('h1').exists()).toBe(false)
     expect(wrapper.text()).toContain('保存记录')
   })
 

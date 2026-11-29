@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import SectionTitle from '@/components/ui/SectionTitle.vue'
+import { uniqueScaleRecords } from '@/lib/scale-record-summary'
 import { getFreeScaleSurveys, getMyScaleRecords, startFreeScaleRecord, startScaleRecord, submitScaleRecord } from '@/db/api'
 import type { ScaleDistributionRecord, ScaleQuestion, ScaleSurvey, ScaleWarningLevel } from '@/types'
 
@@ -78,7 +79,7 @@ const loadRecords = async () => {
   errorMessage.value = ''
   try {
     const [nextRecords, nextFreeSurveys] = await Promise.all([getMyScaleRecords(), getFreeScaleSurveys()])
-    records.value = nextRecords
+    records.value = uniqueScaleRecords(nextRecords)
     freeSurveys.value = nextFreeSurveys
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '加载量表测评失败'
@@ -122,6 +123,7 @@ const scheduleTaskReportReturn = (returnTo: string) => {
 }
 
 const handleRouteIntent = async () => {
+  if (route.query.tab === 'completed') activeTab.value = 'completed'
   const recordId = typeof route.query.recordId === 'string' ? route.query.recordId : ''
   if (!recordId) return
   const record = records.value.find((item) => item.id === recordId)
@@ -268,36 +270,31 @@ onBeforeUnmount(clearReportReturnTimers)
 </script>
 
 <template>
-  <div class="page-grid py-6 md:py-8">
-    <div class="space-y-6">
-      <div class="overflow-hidden rounded-[32px] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 p-6 text-white shadow-xl shadow-blue-500/20">
+  <div>
+    <div class="workspace-stack">
+      <div class="service-card service-card-highlight service-band p-4 sm:p-5">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-              <ClipboardList class="h-4 w-4" />
-              独立量表测评
-            </div>
-            <h1 class="mt-4 text-3xl font-black md:text-4xl">量表测评</h1>
-            <p class="mt-3 max-w-2xl text-sm leading-7 text-white/80">
+            <p class="max-w-2xl text-sm leading-6 text-white/85">
               查看管理员分发的标准化量表任务，也可以进入管理员开放的自由测评，完成后自动生成维度报告和风险提示。
             </p>
           </div>
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-2xl bg-white/15 p-4 text-center">
+          <div class="scale-overview-stats service-stats grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ pendingRecords.length }}</p>
-              <p class="mt-1 text-xs text-white/75">待完成</p>
+              <p class="mt-1 text-xs text-white/60">待完成</p>
             </div>
-            <div class="rounded-2xl bg-white/15 p-4 text-center">
+            <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ freeSurveys.length }}</p>
-              <p class="mt-1 text-xs text-white/75">自由测评</p>
+              <p class="mt-1 text-xs text-white/60">自由测评</p>
             </div>
-            <div class="rounded-2xl bg-white/15 p-4 text-center">
+            <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ completedRecords.length }}</p>
-              <p class="mt-1 text-xs text-white/75">已完成</p>
+              <p class="mt-1 text-xs text-white/60">已完成</p>
             </div>
-            <div class="rounded-2xl bg-white/15 p-4 text-center">
+            <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ highRiskCount }}</p>
-              <p class="mt-1 text-xs text-white/75">需关注</p>
+              <p class="mt-1 text-xs text-white/60">需关注</p>
             </div>
           </div>
         </div>
@@ -306,7 +303,7 @@ onBeforeUnmount(clearReportReturnTimers)
       <BaseCard>
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <SectionTitle title="我的测评任务" description="AI评估与量表测评相互独立，这里展示管理员分发任务与已开放的自由量表。" />
-          <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900" type="button" @click="loadRecords">
+          <button class="service-button service-outline" type="button" @click="loadRecords">
             <RefreshCw class="h-4 w-4" />
             刷新
           </button>
@@ -380,6 +377,7 @@ onBeforeUnmount(clearReportReturnTimers)
           <div
             v-for="record in filteredRecords"
             :key="record.id"
+            :data-record-id="record.id"
             class="rounded-[24px] border border-slate-100 bg-slate-50 p-5 transition hover:border-blue-200 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900"
           >
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -394,7 +392,8 @@ onBeforeUnmount(clearReportReturnTimers)
                 </div>
                 <h3 class="mt-3 text-lg font-bold text-slate-900 dark:text-white">{{ record.survey_title || '未命名量表' }}</h3>
                 <p class="mt-1 text-sm text-slate-500">{{ record.plan_title || '量表测评' }}</p>
-                <p class="mt-3 text-xs text-slate-400">有效期：{{ dateText(record.start_at) }} - {{ dateText(record.end_at) }}</p>
+                <p v-if="record.status === 'completed' && record.completed_at" class="service-muted mt-3 text-sm">完成时间：<time :datetime="record.completed_at">{{ dateText(record.completed_at) }}</time></p>
+                <p v-else class="mt-3 text-xs text-slate-400">有效期：{{ dateText(record.start_at) }} - {{ dateText(record.end_at) }}</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button
@@ -422,20 +421,20 @@ onBeforeUnmount(clearReportReturnTimers)
       </BaseCard>
     </div>
 
-    <div v-if="answeringRecord && currentQuestion" class="fixed inset-0 z-[70] overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div class="mx-auto my-6 max-w-3xl overflow-hidden rounded-[28px] bg-white shadow-2xl dark:bg-slate-950">
-        <div class="border-b border-slate-100 p-5 dark:border-slate-800">
+    <div v-if="answeringRecord && currentQuestion" class="service-dialog fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="scale-question-title">
+      <div class="service-card mx-auto my-2 max-w-3xl overflow-hidden shadow-xl sm:my-6">
+        <div class="service-panel-heading p-5">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="text-xs font-bold uppercase tracking-[0.12em] text-primary/70">Scale Assessment</p>
-              <h2 class="mt-1 text-xl font-black text-slate-900 dark:text-white">{{ answeringRecord.survey_title }}</h2>
+              <p class="text-xs font-bold text-primary/70">量表答题</p>
+              <h2 id="scale-question-title" class="mt-1 text-xl font-black text-slate-900 dark:text-white">{{ answeringRecord.survey_title }}</h2>
             </div>
-            <button class="grid h-10 w-10 place-items-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-900" type="button" @click="answeringRecord = null">
+            <button class="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-900" type="button" aria-label="关闭答题" @click="answeringRecord = null">
               <X class="h-5 w-5 text-slate-400" />
             </button>
           </div>
           <div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-            <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all" :style="{ width: `${progress}%` }" />
+            <div class="h-full rounded-full bg-primary transition-all" :style="{ width: `${progress}%` }" />
           </div>
           <p class="mt-2 text-xs text-slate-400">第 {{ currentQuestionIndex + 1 }} / {{ questions.length }} 题</p>
         </div>
@@ -479,13 +478,13 @@ onBeforeUnmount(clearReportReturnTimers)
         </div>
 
         <div class="flex items-center justify-between gap-3 border-t border-slate-100 p-5 dark:border-slate-800">
-          <button class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900" :disabled="currentQuestionIndex === 0" type="button" @click="goPrev">
+          <button class="service-button service-outline" :disabled="currentQuestionIndex === 0" type="button" @click="goPrev">
             <ChevronLeft class="h-4 w-4" />
             上一题
           </button>
           <button
             v-if="!currentQuestionAutoAdvances && currentQuestionIndex < questions.length - 1"
-            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white transition hover:bg-blue-600"
+            class="service-button"
             type="button"
             @click="goNext"
           >
@@ -494,7 +493,7 @@ onBeforeUnmount(clearReportReturnTimers)
           </button>
           <button
             v-else-if="!currentQuestionAutoAdvances"
-            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60 dark:bg-white dark:text-slate-900"
+            class="service-button"
             :disabled="submitting"
             type="button"
             @click="submitAnswers"
@@ -506,16 +505,16 @@ onBeforeUnmount(clearReportReturnTimers)
       </div>
     </div>
 
-    <div v-if="reportRecord" class="fixed inset-0 z-[80] overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div class="mx-auto my-6 max-w-4xl overflow-hidden rounded-[28px] bg-white shadow-2xl dark:bg-slate-950">
-        <div class="bg-slate-900 p-6 text-white">
+    <div v-if="reportRecord" class="service-dialog fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="scale-report-title">
+      <div class="service-card mx-auto my-2 max-w-4xl overflow-hidden shadow-xl sm:my-6">
+        <div class="service-band p-5 sm:p-6">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="text-xs text-white/60">Scale Report</p>
-              <h2 class="mt-1 text-2xl font-black">{{ reportRecord.survey_title || reportRecord.report?.surveyTitle }}</h2>
+              <p class="text-xs text-white/80">量表测评报告</p>
+              <h2 id="scale-report-title" class="mt-1 text-2xl font-black">{{ reportRecord.survey_title || reportRecord.report?.surveyTitle }}</h2>
               <p class="mt-2 text-sm text-white/70">完成时间：{{ dateText(reportRecord.completed_at) }}</p>
             </div>
-            <button class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20" type="button" @click="closeReport">
+            <button class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20" type="button" aria-label="关闭报告" @click="closeReport">
               <X class="h-5 w-5" />
             </button>
           </div>
@@ -562,3 +561,9 @@ onBeforeUnmount(clearReportReturnTimers)
     </div>
   </div>
 </template>
+
+<style scoped>
+.scale-overview-stats > div {
+  @apply border-transparent bg-white/10;
+}
+</style>

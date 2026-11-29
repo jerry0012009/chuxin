@@ -118,7 +118,7 @@ const roleLabel = computed(() => {
 
 const menuItems = computed(() => [
   { label: '手环数据', path: '/profile/smart-band', value: '智能健康监测', icon: Watch, accent: 'text-violet-600', surface: 'bg-violet-50' },
-  { label: '疗愈计划', path: '/profile/healing-plan', value: '专属定制方案', icon: Sparkles, accent: 'text-indigo-600', surface: 'bg-indigo-50' },
+  { label: '干预计划', path: '/profile/healing-plan', value: '专属定制方案', icon: Sparkles, accent: 'text-indigo-600', surface: 'bg-indigo-50' },
   { label: '对接管理员', path: '/profile/connect-doctor', value: '专业专家问诊', icon: Stethoscope, accent: 'text-rose-600', surface: 'bg-rose-50' },
   { label: '会员订阅', path: '/profile/subscription', value: '开通享特权', icon: Crown, accent: 'text-amber-600', surface: 'bg-amber-50' },
   { label: '隐私安全', path: '/profile/privacy', value: '账号安全加固', icon: ShieldCheck, accent: 'text-emerald-600', surface: 'bg-emerald-50' },
@@ -343,20 +343,6 @@ const openReportHistory = async () => {
 }
 
 const currentAvatarPreset = computed(() => PRESET_AVATARS.find((item) => item.id === selectedAvatar.value) || PRESET_AVATARS[4])
-const currentBackgroundPreset = computed(
-  () => PRESET_BACKGROUNDS.find((item) => item.id === selectedBackground.value) || PRESET_BACKGROUNDS[2],
-)
-
-const headerStyle = computed(() => {
-  if (customBackgroundUrl.value) {
-    return {
-      backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url(${customBackgroundUrl.value})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-    }
-  }
-  return {}
-})
 
 const avatarImageUrl = computed(() => customAvatarUrl.value)
 
@@ -597,7 +583,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bg-[#F5F5F5] pb-24 dark:bg-slate-950 md:pb-0">
+  <div class="workspace-stack">
     <div
       v-if="toastMessage"
       class="fixed left-1/2 top-[72px] z-[70] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl"
@@ -606,15 +592,8 @@ onBeforeUnmount(() => {
     >
       {{ toastMessage }}
     </div>
-    <div
-      class="overflow-hidden px-5 pb-16 pt-8 text-white md:px-8 md:pb-20 md:pt-12"
-      :class="customBackgroundUrl ? 'bg-slate-900' : `bg-gradient-to-br ${currentBackgroundPreset.className}`"
-      :style="headerStyle"
-    >
-      <div class="page-grid relative">
-        <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-3xl" />
-        <div class="absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-
+    <div class="relative isolate overflow-hidden rounded-md bg-[var(--service-deep)] p-4 text-white md:p-6">
+      <div class="relative">
         <div class="relative flex items-start gap-4 md:gap-6">
           <div class="relative shrink-0">
             <div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-white/80 bg-white shadow-xl md:h-20 md:w-20">
@@ -633,9 +612,9 @@ onBeforeUnmount(() => {
 
           <div class="min-w-0 flex-1 pt-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="truncate text-xl font-bold md:text-2xl">
+              <h2 class="break-all text-xl font-bold">
                 {{ authState.profile?.username || state.profile.username || '心域用户' }}
-              </h1>
+              </h2>
               <span class="rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white">
                 已认证
               </span>
@@ -666,7 +645,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="page-grid relative z-10 -mt-10 space-y-4 pb-10">
+    <div class="workspace-stack">
       <BaseCard class="border-white/60 bg-white/75 backdrop-blur-xl dark:bg-slate-900/75">
         <div class="relative overflow-hidden rounded-[8px]">
           <div v-if="reportLoading" class="absolute inset-x-0 bottom-0 h-1 bg-slate-200/50">
@@ -962,7 +941,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <div v-if="showFusionReport" class="fixed inset-0 z-50 overflow-y-auto bg-[#F8FAFC] dark:bg-slate-950" data-testid="profile-fusion-report">
+    <div v-if="showFusionReport" class="fixed inset-0 z-50 overflow-y-auto bg-background" data-testid="profile-fusion-report">
       <div class="sticky top-0 z-40 border-b border-slate-100 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-md items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -974,14 +953,14 @@ onBeforeUnmount(() => {
             >
               <X class="h-6 w-6" />
             </button>
-            <h1 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">多模态报告</h1>
+            <h2 class="text-xl font-bold leading-tight text-slate-900 dark:text-white">多模态报告</h2>
           </div>
           <div class="flex items-center gap-2">
             <button class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-testid="profile-fusion-history" @click="openReportHistory">
               <Clock class="h-4 w-4" />
               历史记录
             </button>
-            <button class="inline-flex h-9 items-center gap-2 rounded-full bg-[#1E6EFF] px-4 text-xs font-bold text-white shadow-lg shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50" data-testid="profile-fusion-export-pdf" :disabled="!hasCompleteProfileFusionReport" @click="exportProfileFusionReport('pdf')">
+            <button class="service-button disabled:cursor-not-allowed" data-testid="profile-fusion-export-pdf" :disabled="!hasCompleteProfileFusionReport" @click="exportProfileFusionReport('pdf')">
               <FileText class="h-4 w-4" />
               导出PDF
             </button>
