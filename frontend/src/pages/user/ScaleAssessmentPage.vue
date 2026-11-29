@@ -272,29 +272,29 @@ onBeforeUnmount(clearReportReturnTimers)
 <template>
   <div>
     <div class="workspace-stack">
-      <div class="service-card service-card-highlight p-4 sm:p-5">
+      <div class="service-card service-card-highlight service-band p-4 sm:p-5">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p class="service-muted max-w-2xl text-sm leading-6">
+            <p class="max-w-2xl text-sm leading-6 text-white/85">
               查看管理员分发的标准化量表任务，也可以进入管理员开放的自由测评，完成后自动生成维度报告和风险提示。
             </p>
           </div>
-          <div class="service-stats grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="scale-overview-stats service-stats grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ pendingRecords.length }}</p>
-              <p class="service-muted mt-1 text-xs">待完成</p>
+              <p class="mt-1 text-xs text-white/60">待完成</p>
             </div>
             <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ freeSurveys.length }}</p>
-              <p class="service-muted mt-1 text-xs">自由测评</p>
+              <p class="mt-1 text-xs text-white/60">自由测评</p>
             </div>
             <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ completedRecords.length }}</p>
-              <p class="service-muted mt-1 text-xs">已完成</p>
+              <p class="mt-1 text-xs text-white/60">已完成</p>
             </div>
             <div class="p-3 text-center">
               <p class="text-2xl font-black">{{ highRiskCount }}</p>
-              <p class="service-muted mt-1 text-xs">需关注</p>
+              <p class="mt-1 text-xs text-white/60">需关注</p>
             </div>
           </div>
         </div>
@@ -561,3 +561,9 @@ onBeforeUnmount(clearReportReturnTimers)
     </div>
   </div>
 </template>
+
+<style scoped>
+.scale-overview-stats > div {
+  @apply border-transparent bg-white/10;
+}
+</style>
