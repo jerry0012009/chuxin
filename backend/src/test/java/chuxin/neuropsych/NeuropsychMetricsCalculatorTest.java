@@ -231,16 +231,16 @@ class NeuropsychMetricsCalculatorTest {
     // 20 go trials (correct responses)
     for (int i = 0; i < 20; i++) {
       trials.add(Map.of("trial_type", "poldrack-single-stim", "trial_id", "stim",
-          "condition", "go", "correct_response", 37, "key_press", 37, "rt", 450));
+          "condition", "high", "SS_trial_type", "go", "correct_response", 37, "key_press", 37, "rt", 450));
     }
     // 10 stop trials (5 successful stops, 5 failures)
     for (int i = 0; i < 5; i++) {
       trials.add(Map.of("trial_type", "stop-signal", "trial_id", "stim",
-          "condition", "stop", "stop_signal_delay", 200, "key_press", -1, "rt", -1));
+          "condition", "high", "SS_trial_type", "stop", "SS_delay", 200, "key_press", -1, "rt", -1));
     }
     for (int i = 0; i < 5; i++) {
       trials.add(Map.of("trial_type", "stop-signal", "trial_id", "stim",
-          "condition", "stop", "stop_signal_delay", 200, "key_press", 37, "rt", 350));
+          "condition", "high", "SS_trial_type", "stop", "SS_delay", 200, "key_press", 37, "rt", 350));
     }
 
     Map<String, Object> result = calculator.calculate("stop-signal", trials);
@@ -251,6 +251,7 @@ class NeuropsychMetricsCalculatorTest {
     assertThat(metrics.get("stopTotal")).isEqualTo(10);
     assertThat(metrics.get("stopSuccess")).isEqualTo(5);
     assertThat((Double) metrics.get("stopSuccessRate")).isCloseTo(0.5, within(0.01));
+    assertThat(metrics.get("ssrt")).isEqualTo(250.0);
     assertThat(result.get("feedbackCards")).isInstanceOf(List.class);
   }
 
