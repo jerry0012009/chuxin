@@ -189,7 +189,9 @@ export async function signupWithPassword(payload: {
   })
   const body = await parseJson(response)
   if (!response.ok) {
-    throw new Error(resolveErrorMessage(body, '注册失败'))
+    throw new Error(resolveErrorMessage(body, response.status === 403
+      ? '当前站点未开放注册，请联系管理员。'
+      : '请检查填写信息后重试。'))
   }
 
   const state = envelopeToAuthState(body as SessionEnvelope)

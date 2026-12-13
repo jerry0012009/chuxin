@@ -633,17 +633,16 @@ export const getVerificationCodes = async () => {
   return rows
 }
 
-export const createVerificationCode = async (code: string, notes?: string, createdBy?: string) =>
+export const createVerificationCode = async (code: string, reusable: boolean, notes?: string) =>
   insertRow<DoctorVerificationCode>('doctor_verification_codes', {
     code,
-    is_permanent: false,
+    is_permanent: reusable,
     is_used: false,
     notes,
-    created_by: createdBy,
   })
 
 export const deleteVerificationCode = async (id: string) => {
-  await deleteRows('doctor_verification_codes', [eq('id', id), eq('is_permanent', false)])
+  await deleteRows('doctor_verification_codes', [eq('id', id)])
 }
 
 export const verifyCode = async (code: string) => {

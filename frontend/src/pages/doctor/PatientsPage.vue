@@ -58,10 +58,12 @@ const errorMessage = ref('')
 const verificationCodes = ref<DoctorVerificationCode[]>([])
 const loadingCodes = ref(false)
 const creatingCode = ref(false)
-const codeForm = ref({
+const newCodeForm = () => ({
   code: '',
+  reusable: true,
   notes: '',
 })
+const codeForm = ref(newCodeForm())
 const copiedCodeId = ref<string | null>(null)
 const toastMessage = computed(() => errorMessage.value || statusMessage.value)
 const toastTone = computed(() => (errorMessage.value ? 'error' : 'success'))
@@ -356,9 +358,9 @@ const createCode = async () => {
   creatingCode.value = true
   resetMessages()
   try {
-    await createVerificationCode(codeForm.value.code.trim(), codeForm.value.notes.trim() || undefined)
+    await createVerificationCode(codeForm.value.code.trim(), codeForm.value.reusable, codeForm.value.notes.trim() || undefined)
     statusMessage.value = '验证码创建成功'
-    codeForm.value = { code: '', notes: '' }
+    codeForm.value = newCodeForm()
     await loadVerificationCodes()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '创建验证码失败'
@@ -368,11 +370,11 @@ const createCode = async () => {
 }
 
 const removeCode = async (id: string, code: string) => {
-  if (!window.confirm(`确定删除验证码“${code}”吗？`)) return
+  if (!window.confirm(`确定撤销验证码“${code}”吗？撤销后该码不能再用于注册。`)) return
   resetMessages()
   try {
     await deleteVerificationCode(id)
-    statusMessage.value = '验证码已删除'
+    statusMessage.value = '验证码已撤销'
     await loadVerificationCodes()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '删除验证码失败'
@@ -1130,7 +1132,6 @@ onUnmounted(() => {
         <div class="flex items-start justify-between gap-4">
           <div>
             <h3 class="text-xl font-bold text-slate-900 dark:text-white">验证码管理</h3>
-            <p class="mt-1 text-sm text-slate-500">管理员端注册验证码管理。默认验证码“2026”永久有效，其他验证码仅可使用一次。</p>
           </div>
           <button class="rounded-[8px] border border-slate-200 px-3 py-2 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-300" type="button" @click="codeManagerOpen = false">
             关闭
@@ -1149,6 +1150,17 @@ onUnmounted(() => {
                   class="w-full rounded-[8px] border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                   placeholder="输入新验证码（字母和数字）"
                 />
+              </div>
+              <div>
+                <label for="verification-code-usage" class="mb-2 block text-sm text-slate-500">使用次数</label>
+                <select
+                  id="verification-code-usage"
+                  v-model="codeForm.reusable"
+                  class="w-full rounded-[8px] border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <option :value="true">不限次数（机构共用）</option>
+                  <option :value="false">仅一次</option>
+                </select>
               </div>
               <div>
                 <label class="mb-2 block text-sm text-slate-500">备注</label>
@@ -1184,9 +1196,9 @@ onUnmounted(() => {
                 <div class="min-w-0 flex-1">
                   <div class="mb-2 flex flex-wrap items-center gap-3">
                     <code class="rounded-[8px] bg-primary/10 px-3 py-1 text-lg font-bold text-primary">{{ code.code }}</code>
-                    <span v-if="code.is_permanent" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">永久有效</span>
-                    <span v-else-if="code.is_used" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">已使用</span>
-                    <span v-else class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">未使用</span>
+                    <span v-if="code.is_permanent" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">不限次数</span>
+                    <span v-else-if="code.is_used" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">一次性 · 已使用</span>
+                    <span v-else class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">一次性 · 未使用</span>
                   </div>
                   <p v-if="code.notes" class="mb-1 text-sm text-slate-500">{{ code.notes }}</p>
                   <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
@@ -1201,7 +1213,8 @@ onUnmounted(() => {
                     <Copy v-else class="h-4 w-4" />
                   </button>
                   <button
-                    v-if="!code.is_permanent"
+                    aria-label="撤销验证码"
+                    title="撤销验证码"
                     class="flex h-9 w-9 items-center justify-center rounded-[8px] border border-slate-200 text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300"
                     type="button"
                     @click="removeCode(code.id, code.code)"

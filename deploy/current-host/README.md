@@ -5,6 +5,10 @@ also serves the same database.
 The app serves questionnaires on the public host; AI, file uploads and sensor
 streaming are outside this trial. Regular users can self-register. Administrator
 credentials are stored in `/etc/chuxin/admin-password` (root only).
+For shared staff signup, provision a unique, randomly generated code for this
+installation as reusable in Verification Code Management. Share it privately
+and revoke it when onboarding ends or the code is exposed. Do not enable the
+repository's known local-development seed on an internet-facing installation.
 
 - Frontend: `VITE_APP_BASE=/chuxin-vue/ npm run build` from `frontend/`.
 - Backend: Java 21 and Maven, `mvn package` from `backend/`.
